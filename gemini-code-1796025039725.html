@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>건태 데일리</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Pretendard 웹폰트 -->
+    <link rel="stylesheet" as="style" crossorigin="" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+    <style>
+        body {
+            font-family: 'Pretendard', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+        /* 스크롤바 깔끔하게 처리 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* 편집 모드 점선 테두리 애니메이션 */
+        .edit-border {
+            outline: 2px dashed #3b82f6;
+            outline-offset: -2px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 상단 고정 내비게이션 바 -->
+    <header class="sticky top-0 z-40 bg-[#1e293b] text-white shadow-md">
+        <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- 좌측: 타이틀 및 탭 버튼 -->
+            <div class="flex items-center gap-3 overflow-x-auto no-scrollbar w-full lg:w-auto">
+                <div class="flex items-center gap-2 pr-2 border-r border-slate-600 shrink-0">
+                    <span class="text-xl">📘</span>
+                    <h1 class="font-bold text-lg tracking-tight text-white">건태 데일리</h1>
+                </div>
+                <nav id="tab-nav" class="flex items-center gap-1.5" role="tablist">
+                    <button type="button" data-tab="main" class="tab-btn px-4 py-2 rounded-full text-sm font-bold transition-all bg-sky-500 text-white shadow-sm whitespace-nowrap">뉴스/업무</button>
+                    <button type="button" data-tab="family" class="tab-btn px-4 py-2 rounded-full text-sm font-bold transition-all bg-white/10 text-slate-200 hover:bg-white/20 whitespace-nowrap">가족</button>
+                    <button type="button" data-tab="economy" class="tab-btn px-4 py-2 rounded-full text-sm font-bold transition-all bg-white/10 text-slate-200 hover:bg-white/20 whitespace-nowrap">경제</button>
+                    <button type="button" data-tab="hobby" class="tab-btn px-4 py-2 rounded-full text-sm font-bold transition-all bg-white/10 text-slate-200 hover:bg-white/20 whitespace-nowrap">취미</button>
+                </nav>
+            </div>
+
+            <!-- 우측: 빠른 검색 + 편집 및 내보내기 컨트롤 -->
+            <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-between lg:justify-end">
+                <!-- 검색창 -->
+                <div class="relative flex-grow sm:flex-grow-0 sm:w-56">
+                    <input type="text" id="search-input" placeholder="링크·메모 빠른 검색..." class="w-full bg-slate-800 text-sm text-white placeholder-slate-400 rounded-full pl-9 pr-7 py-1.5 border border-slate-600 focus:outline-none focus:border-sky-400 transition">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <button type="button" id="clear-search" class="hidden absolute right-2.5 top-1.5 text-slate-400 hover:text-white text-xs font-bold">✕</button>
+                </div>
+
+                <!-- 기능 버튼 그룹 -->
+                <div class="flex items-center gap-1.5">
+                    <button type="button" id="toggle-edit-btn" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-600 text-slate-950 transition shadow-sm cursor-pointer">
+                        <span id="edit-icon">✏️</span>
+                        <span id="edit-label">편집 모드 OFF</span>
+                    </button>
+
+                    <button type="button" id="download-html-btn" title="현재 내용을 포함한 index.html 파일을 다운로드합니다 (GitHub 업로드용)" class="flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-sm cursor-pointer">
+                        <span>💾</span>
+                        <span>HTML 저장</span>
+                    </button>
+
+                    <!-- 더보기 메뉴 (백업/복원/초기화) -->
+                    <div class="relative">
+                        <button type="button" id="more-menu-btn" class="p-1.5 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-200 transition" title="데이터 백업 및 설정">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path>
+                            </svg>
+                        </button>
+                        <div id="more-dropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 text-slate-700 text-sm z-50">
+                            <button type="button" id="export-json-btn" class="w-full text-left px-4 py-2 hover:bg-slate-100 flex items-center gap-2">
+                                <span>📤</span> 데이터 백업 (JSON)
+                            </button>
+                            <label class="w-full text-left px-4 py-2 hover:bg-slate-100 flex items-center gap-2 cursor-pointer">
+                                <span>📥</span> 데이터 복원 (JSON)
+                                <input type="file" id="import-json-input" accept=".json" class="hidden">
+                            </label>
+                            <hr class="my-1 border-slate-200">
+                            <button type="button" id="reset-default-btn" class="w-full text-left px-4 py-2 hover:bg-red-50 text-red-600 flex items-center gap-2">
+                                <span>🔄</span> 초기 상태로 되돌리기
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 편집 모드 안내 배너 -->
+        <div id="edit-banner" class="bg-amber-100 text-amber-900 border-b border-amber-300 px-4 py-2 text-xs sm:text-sm hidden">
+            <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 font-medium">
+                    <span class="px-2 py-0.5 bg-amber-500 text-white rounded font-bold text-xs">편집 중</span>
+                    <span>각 카드의 <strong>[+ 항목 추가]</strong>나 항목 옆 <strong>[수정/삭제]</strong>를 눌러 바로 고치세요. 완료 후 우측 상단 <strong>[💾 HTML 저장]</strong>을 누르면 GitHub에 올릴 파일이 다운로드됩니다!</span>
+                </div>
+                <button type="button" id="add-card-btn" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-bold transition">
+                    + 현재 탭에 새 카드 추가
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 알림 토스트 메시지 -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform transition-all duration-300 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 translate-y-20 opacity-0">
+        <span id="toast-icon">✅</span>
+        <span id="toast-msg">항목이 저장되었습니다.</span>
+    </div>
+
+    <!-- 메인 콘텐츠 영역 -->
+    <main id="dashboard-container" class="flex-grow max-w-[1600px] w-full mx-auto p-4 sm:p-5"></main>
+
+    <!-- 항목 추가 / 수정 모달 -->
+    <div id="item-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+            <div class="px-5 py-4 bg-[#1e293b] text-white flex items-center justify-between">
+                <h3 id="modal-title" class="font-bold text-base">항목 수정</h3>
+                <button type="button" id="close-modal-btn" class="text-slate-300 hover:text-white text-lg font-bold">✕</button>
+            </div>
+            <form id="item-form" class="p-5 space-y-4">
+                <input type="hidden" id="form-tab-id" value="main">
+                <input type="hidden" id="form-card-id" value="card-main-news">
+                <input type="hidden" id="form-item-index" value="1">
+                <input type="hidden" id="form-is-quick" value="false">
+
+                <div id="quick-option-wrap" class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200 hidden">
+                    <input type="checkbox" id="form-as-pill" class="w-4 h-4 text-sky-600 rounded">
+                    <label for="form-as-pill" class="text-xs sm:text-sm font-medium text-slate-700 cursor-pointer">
+                        상단 가로 한 줄(바로가기 버튼 형태)로 배치하기
+                    </label>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">분류 태그 (예: 업무, 뉴스, 가족, 요리, 취미)</label>
+                    <div class="flex gap-1.5 mb-2 flex-wrap">
+                        <button type="button" class="preset-tag px-2 py-0.5 text-xs rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold" data-tag="업무">업무</button>
+                        <button type="button" class="preset-tag px-2 py-0.5 text-xs rounded bg-sky-100 hover:bg-sky-200 text-sky-700 font-semibold" data-tag="뉴스">뉴스</button>
+                        <button type="button" class="preset-tag px-2 py-0.5 text-xs rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-700 font-semibold" data-tag="가족">가족</button>
+                        <button type="button" class="preset-tag px-2 py-0.5 text-xs rounded bg-amber-100 hover:bg-amber-200 text-amber-700 font-semibold" data-tag="경제">경제</button>
+                        <button type="button" class="preset-tag px-2 py-0.5 text-xs rounded bg-lime-100 hover:bg-lime-200 text-lime-700 font-semibold" data-tag="요리">요리</button>
+                        <button type="button" class="preset-tag px-2 py-0.5 text-xs rounded bg-purple-100 hover:bg-purple-200 text-purple-700 font-semibold" data-tag="취미">취미</button>
+                    </div>
+                    <input type="text" id="form-tag" placeholder="태그 입력 (예: 업무)" required="" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sky-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">제목 / 메모 내용 *</label>
+                    <input type="text" id="form-text" placeholder="표시할 제목이나 메모를 입력하세요" required="" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sky-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">연결 링크 URL (없으면 비워두세요)</label>
+                    <input type="text" id="form-url" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sky-500">
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">취소</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold shadow-sm">저장하기</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 새 카드 추가 모달 -->
+    <div id="card-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden border border-slate-200">
+            <div class="px-5 py-4 bg-[#1e293b] text-white flex items-center justify-between">
+                <h3 class="font-bold text-base">새 카드 박스 추가</h3>
+                <button type="button" id="close-card-modal" class="text-slate-300 hover:text-white text-lg font-bold">✕</button>
+            </div>
+            <form id="card-form" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">카드 제목 (이모지 포함 가능)</label>
+                    <input type="text" id="new-card-title" placeholder="예: 📌 지반기술 자료실" required="" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sky-500">
+                </div>
+                <div id="panel-select-wrap" class="hidden">
+                    <label class="block text-xs font-bold text-slate-600 mb-1">배치 위치 (뉴스/업무 탭)</label>
+                    <select id="new-card-panel" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                        <option value="right">오른쪽 패널 (업무 자료 영역)</option>
+                        <option value="left">왼쪽 패널 (주요 뉴스 아래)</option>
+                    </select>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" id="cancel-card-modal" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">취소</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold">카드 생성</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 확인 다이얼로그 모달 (confirm() 대체) -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 border border-slate-200">
+            <h4 class="font-bold text-base text-slate-800 mb-2">확인해 주세요</h4>
+            <p id="confirm-msg" class="text-sm text-slate-600 mb-5">정말 삭제하시겠습니까?</p>
+            <div class="flex justify-end gap-2">
+                <button type="button" id="confirm-no" class="px-4 py-2 rounded-xl bg-slate-10
