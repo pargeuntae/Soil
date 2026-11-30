@@ -202,4 +202,1184 @@
             <h4 class="font-bold text-base text-slate-800 mb-2">확인해 주세요</h4>
             <p id="confirm-msg" class="text-sm text-slate-600 mb-5">정말 삭제하시겠습니까?</p>
             <div class="flex justify-end gap-2">
-                <button type="button" id="confirm-no" class="px-4 py-2 rounded-xl bg-slate-10
+                <button type="button" id="confirm-no" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">취소</button>
+                <button type="button" id="confirm-yes" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-bold">확인</button>
+            </div>
+        </div>
+    </div>
+
+    <script id="dashboard-script">
+        // =========================================================================
+        // 1. 기본 데이터 구조
+        // =========================================================================
+        const DEFAULT_DATA = {
+            tabs: {
+                main: {
+                    name: "뉴스/업무",
+                    layout: "split",
+                    cards: [
+                        {
+                            id: "card-main-news",
+                            title: "📰 오늘의 주요 뉴스",
+                            panel: "left",
+                            quickLinks: [
+                                { tag: "회사", text: "(주)이산", url: "https://ep.isaneng.co.kr/s_index_ISAN.aspx?linkurl=" },
+                                { tag: "날씨", text: "날씨", url: "https://www.weather.go.kr/w/index.do" },
+                                { tag: "경제", text: "코스피", url: "https://www.msn.com/ko-kr/money/indexdetails/ks11-kr-index/fi-ajsd6h?uxmode=ruby&ocid=widgetonlockscreen&id=ajsd6h" },
+                                { tag: "뉴스", text: "영어공부", url: "https://docs.google.com/document/d/1h_rRsxBCq_qfdq23rd3b9EsIdWq3wvgROYZxY9T512E/edit?usp=sharing" },
+                                { tag: "버스", text: "마 5-1", url: "https://www.gbis.go.kr/gbis2014/schBus.action?cmd=mainSearchText&gubun=busInfo&searchText=5-1&routeId=241250001" }
+                            ],
+                            items: [
+                                { tag: "업무", text: "요약문 그림파일 넣기/ 도면을 삽도화", url: "" },
+                                { tag: "뉴스", text: "다음", url: "https://www.daum.net/" },
+                                { tag: "뉴스", text: "260305 : 터널단면 자동화(sjxtech.kr)", url: "https://sjxtech.kr" },
+                                { tag: "뉴스", text: "260305 : 삼거N지구 급경사지 민전무님과 협의", url: "" },
+                                { tag: "뉴스", text: "260305 : 상하수도부 협조전", url: "" }
+                            ]
+                        },
+                        {
+                            id: "card-main-calendar",
+                            title: "📅 업무 일정",
+                            panel: "left",
+                            isCalendar: true,
+                            calendarUrl: "https://calendar.google.com/calendar/embed?src=parkjiban933%40gmail.com&src=ambi4vgbk7qj5hai4kb19fu1q0%40group.calendar.google.com&ctz=Asia%2FSeoul&mode=MONTH&showTitle=0&showNav=1&showDate=1&showPrint=0&showTabs=0&showCalendars=0&showTz=0",
+                            quickLinks: [],
+                            items: []
+                        },
+                        {
+                            id: "card-main-work",
+                            title: "📺 업무 관련 뉴스 및 자료",
+                            panel: "right",
+                            quickLinks: [],
+                            items: [
+                                { tag: "업무", text: "황금동 및 울산반딧불이 실적받기(김동우)", url: "" },
+                                { tag: "업무", text: "신안산선 추가 과업은 관리원 발표끝나고 검토(?)", url: "" }
+                            ]
+                        }
+                    ]
+                },
+                family: {
+                    name: "가족",
+                    layout: "grid",
+                    cards: [
+                        {
+                            id: "card-fam-1",
+                            title: "👨‍👩‍👧‍👦 건태가족 소식",
+                            quickLinks: [
+                                { tag: "은행", text: "계좌 및 증권", url: "https://docs.google.com/document/d/1BC4HFWkeJA0u-7uXKh6tPVDQRoySYmtqJPqw6lMCnTU/edit?usp=sharing" },
+                                { tag: "날씨", text: "날씨", url: "https://www.weather.go.kr/w/index.do" }
+                            ],
+                            items: []
+                        },
+                        {
+                            id: "card-fam-2",
+                            title: "👧 수빈이네 소식",
+                            quickLinks: [],
+                            items: [
+                                { tag: "가족", text: "수빈이 학원 스케줄 및 숙제 확인", url: "" }
+                            ]
+                        },
+                        {
+                            id: "card-fam-3",
+                            title: "👧 솔비네 소식",
+                            quickLinks: [],
+                            items: [
+                                { tag: "입학", text: "2026년 3월 2일 : 세명대학교 간호학과 입학", url: "https://www.semyung.ac.kr/kor/sub01_01_03_02.do" },
+                                { tag: "학습", text: "갈릴레오 법칙", url: "https://www.youtube.com/shorts/Bg4APtZ6yOgk" },
+                                { tag: "생일", text: "3월18일 생일", url: "https://youtu.be/rFCUUXAqOlM?si=-b9SVQsy0BcMSgRo" },
+                                { tag: "요리", text: "오이초무침", url: "https://youtube.com/shorts/KTrNzrnv0l8?si=7DcLX8m2dTrqRi_Y" }
+                            ]
+                        },
+                        {
+                            id: "card-fam-4",
+                            title: "👦 준후네 소식",
+                            quickLinks: [],
+                            items: [
+                                { tag: "가족", text: "2026년 3월 2일 : 2학년 새학기 시작", url: "https://pyeongchon-m.goeay.kr/pyeongchon-m/main.do" }
+                            ]
+                        },
+                        {
+                            id: "card-fam-5",
+                            title: "🏠 본가소식",
+                            quickLinks: [],
+                            items: [
+                                { tag: "가족", text: "2026년 2월 17일 : 설날(준현-준후-준범-솔비-소은)", url: "https://pyeongchon-m.goeay.kr/pyeongchon-m/main.do" }
+                            ]
+                        },
+                        {
+                            id: "card-fam-6",
+                            title: "🏠 처가소식",
+                            quickLinks: [],
+                            items: [
+                                { tag: "가족", text: "2026년 2월 20일 : 장모님 돌아가심", url: "https://docs.google.com/document/d/1pTsoDFnICh95dBlSSsFrqXdqE3usSwx__OLeVzizW-U/edit?usp=sharing" }
+                            ]
+                        }
+                    ]
+                },
+                economy: {
+                    name: "경제",
+                    layout: "grid",
+                    cards: [
+                        {
+                            id: "card-eco-1",
+                            title: "📈 내역",
+                            quickLinks: [],
+                            items: [
+                                { tag: "내역", text: "단가와 대가차이", url: "https://docs.google.com/document/d/1hrMGfTWHM76HsDlZz8F54ykcO383l7ksejgcauPmmCs/edit?usp=sharing" },
+                                { tag: "내역", text: "특정공법심의", url: "https://docs.google.com/document/d/1TlpgfUbW0hDXtfKhFAI41DAsEK0ZHJKTOfhQ9cbne_I/edit?usp=sharing" }
+                            ]
+                        },
+                        {
+                            id: "card-eco-2",
+                            title: "📈 증시 현황",
+                            quickLinks: [],
+                            items: [
+                                { tag: "경제", text: "오늘의 코스피/코스닥 지수", url: "" }
+                            ]
+                        }
+                    ]
+                },
+                hobby: {
+                    name: "취미",
+                    layout: "grid",
+                    cards: [
+                        {
+                            id: "card-hob-1",
+                            title: "🌱 헬스 및 운동",
+                            quickLinks: [],
+                            items: [
+                                { tag: "취미", text: "신나는 음악", url: "https://youtu.be/2vbFDXYC0C8?si=grn6t1lBs8-obo4z" }
+                            ]
+                        },
+                        {
+                            id: "card-hob-2",
+                            title: "🌱 요리",
+                            quickLinks: [],
+                            items: [
+                                { tag: "요리", text: "감자볶음", url: "https://youtu.be/rFCUUXAqOlM?si=-b9SVQsy0BcMSgRo" },
+                                { tag: "요리", text: "오이초무침", url: "https://youtube.com/shorts/KTrNzrnv0l8?si=7DcLX8m2dTrqRi_Y" },
+                                { tag: "요리", text: "배추나물무침", url: "https://www.youtube.com/watch?v=SBJiJQZdZK4" },
+                                { tag: "요리", text: "무채나물(식초)", url: "https://www.youtube.com/watch?v=w0D2v3ptfbU" },
+                                { tag: "요리", text: "마늘쫑", url: "https://youtube.com/shorts/AWLXpg8b-Tg?si=OgRlv3osMy_NjPm_" },
+                                { tag: "요리", text: "꽈리어묵볶음", url: "https://youtube.com/shorts/slvyuZhWOfM?si=RNA8LMXVYQNU59uV" }
+                            ]
+                        },
+                        {
+                            id: "card-hob-3",
+                            title: "🌱 역사 및 과학 그리고 사랑",
+                            quickLinks: [],
+                            items: [
+                                { tag: "취미", text: "조선의 왕들(27인)랩", url: "https://youtu.be/qCOrAQhKvWY?si=GO-v1h_1E5jMSb0n" },
+                                { tag: "취미", text: "갈릴레오 법칙", url: "https://www.youtube.com/shorts/Bg4APtZ6yOgk" },
+                                { tag: "취미", text: "후라이팬 사용법", url: "https://www.youtube.com/shorts/wWtj7YYS7YI" },
+                                { tag: "취미", text: "감자볶음", url: "https://youtu.be/rFCUUXAqOlM?si=-b9SVQsy0BcMSgRo" },
+                                { tag: "취미", text: "오이초무침", url: "https://youtube.com/shorts/KTrNzrnv0l8?si=7DcLX8m2dTrqRi_Y" },
+                                { tag: "취미", text: "인테리어", url: "https://docs.google.com/document/d/1LiJpTi_vFKxts2-l1J0nIy-kuquH1lXT2kNegWAGTUc/edit?usp=sharing" }
+                            ]
+                        },
+                        {
+                            id: "card-hob-4",
+                            title: "🌱 정치및시사",
+                            quickLinks: [],
+                            items: [
+                                { tag: "취미", text: "매불쇼", url: "https://www.youtube.com/@maebulshow" },
+                                { tag: "취미", text: "겸손은힘들다", url: "https://www.youtube.com/@gyeomsonisnothing" }
+                            ]
+                        },
+                        {
+                            id: "card-hob-5",
+                            title: "🌱 동물 및 식물",
+                            quickLinks: [],
+                            items: [
+                                { tag: "취미", text: "필레아 페페로", url: "https://www.coupang.com/np/search?q=%ED%95%84%EB%A0%88%EC%95%84%20%ED%8E%98%ED%8E%98%EB%A1%9C%EB%AF%B8%EC%98%A4%EC%9D%B4%EB%8D%B0%EC%8A%A4&channel=recent&traceId=mwmuo3ai" },
+                                { tag: "취미", text: "오이초무침", url: "https://youtube.com/shorts/KTrNzrnv0l8?si=7DcLX8m2dTrqRi_Y" }
+                            ]
+                        },
+                        {
+                            id: "card-hob-6",
+                            title: "🌱 쇼핑",
+                            quickLinks: [],
+                            items: [
+                                { tag: "취미", text: "잡고기 매운탕", url: "https://www.coupang.com/vp/products/8643434153?itemId=25086015990&vendorItemId=92089827089&sourceType=srp_product_ads&clickEventId=d46022e0-e3d7-11f1-963d-2cee16ac3dde&clickEventId=d46022e0-e3d7-11f1-963d-2cee16ac3dde&korePlacement=15&korePlacement=15&koreSubPlacement=1&koreSubPlacement=1&q=%EC%9E%A1%EA%B3%A0%EA%B8%B0+%EB%A7%A4%EC%9A%B4%ED%83%95&searchId=593709a48208299&searchRank=0&traceId=mwn3h2bw" },
+                                { tag: "취미", text: "오이초무침", url: "https://youtube.com/shorts/KTrNzrnv0l8?si=7DcLX8m2dTrqRi_Y" }
+                            ]
+                        }
+                    ]
+                }
+            }
+        };
+
+        // 내보내기 시 갱신되는 내장 데이터 슬롯 (HTML 저장 버튼 클릭 시 이 부분이 최신 데이터로 치환됨)
+        /* EMBEDDED_DATA_START */
+        const EMBEDDED_DATA = {
+    "tabs": {
+        "main": {
+            "name": "뉴스/업무",
+            "layout": "split",
+            "cards": [
+                {
+                    "id": "card-main-news",
+                    "title": "📰 오늘의 주요 뉴스",
+                    "panel": "left",
+                    "quickLinks": [
+                        {
+                            "tag": "회사",
+                            "text": "(주)이산",
+                            "url": "https://ep.isaneng.co.kr/s_index_ISAN.aspx?linkurl="
+                        },
+                        {
+                            "tag": "날씨",
+                            "text": "날씨",
+                            "url": "https://www.weather.go.kr/w/index.do"
+                        },
+                        {
+                            "tag": "경제",
+                            "text": "코스피",
+                            "url": "https://www.msn.com/ko-kr/money/indexdetails/ks11-kr-index/fi-ajsd6h?uxmode=ruby&ocid=widgetonlockscreen&id=ajsd6h"
+                        },
+                        {
+                            "tag": "취미",
+                            "text": "구글번역",
+                            "url": "https://translate.google.com/?hl=ko&tab=TT&sl=auto&tl=ja&op=translate"
+                        },
+                        {
+                            "tag": "버스",
+                            "text": "마 5-1",
+                            "url": "https://www.gbis.go.kr/gbis2014/schBus.action?cmd=mainSearchText&gubun=busInfo&searchText=5-1&routeId=241250001"
+                        }
+                    ],
+                    "items": [
+                        {
+                            "tag": "입찰",
+                            "text": "사평지구, 산사태골지구(사전규격 공고)",
+                            "url": "https://www.g2b.go.kr/"
+                        },
+                        {
+                            "tag": "업무",
+                            "text": "봉평에 재결재 시도 / 바닥 고이기 / 냄새 제거 / 콘센트 설치",
+                            "url": "https://www.daum.net/"
+                        },
+                        {
+                            "tag": "업무",
+                            "text": "261130 : 대표단면 / 삽도수정 / 세미나",
+                            "url": "https://sjxtech.kr"
+                        },
+                        {
+                            "tag": "가족",
+                            "text": "20261130 : 큰형용돈보내기(완료)",
+                            "url": ""
+                        },
+                        {
+                            "tag": "가족",
+                            "text": "용돈보내기",
+                            "url": ""
+                        }
+                    ]
+                },
+                {
+                    "id": "card-main-calendar",
+                    "title": "📅 업무 일정",
+                    "panel": "left",
+                    "isCalendar": true,
+                    "calendarUrl": "https://calendar.google.com/calendar/embed?src=parkjiban933%40gmail.com&src=ambi4vgbk7qj5hai4kb19fu1q0%40group.calendar.google.com&ctz=Asia%2FSeoul&mode=MONTH&showTitle=0&showNav=1&showDate=1&showPrint=0&showTabs=0&showCalendars=0&showTz=0",
+                    "quickLinks": [],
+                    "items": []
+                },
+                {
+                    "id": "card-main-work",
+                    "title": "📺 업무 관련 뉴스 및 자료",
+                    "panel": "right",
+                    "quickLinks": [],
+                    "items": [
+                        {
+                            "tag": "업무",
+                            "text": "황금동 및 울산반딧불이 실적받기(김동우)",
+                            "url": ""
+                        },
+                        {
+                            "tag": "업무",
+                            "text": "신안산선 추가 과업은 관리원 발표끝나고 검토(?)",
+                            "url": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        "family": {
+            "name": "가족",
+            "layout": "grid",
+            "cards": [
+                {
+                    "id": "card-fam-1",
+                    "title": "👨‍👩‍👧‍👦 건태가족 소식",
+                    "quickLinks": [
+                        {
+                            "tag": "은행",
+                            "text": "계좌 및 증권",
+                            "url": "https://docs.google.com/document/d/1BC4HFWkeJA0u-7uXKh6tPVDQRoySYmtqJPqw6lMCnTU/edit?usp=sharing"
+                        },
+                        {
+                            "tag": "날씨",
+                            "text": "날씨",
+                            "url": "https://www.weather.go.kr/w/index.do"
+                        }
+                    ],
+                    "items": []
+                },
+                {
+                    "id": "card-fam-2",
+                    "title": "👧 수빈이네 소식",
+                    "quickLinks": [],
+                    "items": [
+                        {
+                            "tag": "가족",
+                            "text": "수빈이 학원 스케줄 및 숙제 확인",
+                            "url": ""
+                        }
+                    ]
+                },
+                {
+                    "id": "card-fam-3",
+                    "title": "👧 솔비네 소식",
+                    "quickLinks": [],
+                    "items": [
+                        {
+                            "tag": "입학",
+                            "text": "2026년 3월 2일 : 세명대학교 간호학과 입학",
+                            "url": "https://www.semyung.ac.kr/kor/sub01_01_03_02.do"
+                        },
+                        {
+                            "tag": "학습",
+                            "text": "갈릴레오 법칙",
+                            "url": "https://www.youtube.com/shorts/Bg4APtZ6yOgk"
+                        },
+                        {
+                            "tag": "생일",
+                            "text": "3월18일 생일",
+                            "url": "https://youtu.be/rFCUUXAqOlM?si=-b9SVQsy0BcMSgRo"
+                        },
+                        {
+                            "tag": "요리",
+                            "text": "오이초무침",
+                            "url": "https://youtube.com/shorts/KTrNzrnv0l8?si=7DcLX8m2dTrqRi_Y"
+                        }
+                    ]
+                },
+                {
+                    "id": "card-fam-4",
+                    "title": "👦 준후네 소식",
+                    "quickLinks": [],
+                    "items": [
+                        {
+                            "tag": "가족",
+                            "text": "2026년 3월 2일 : 2학년 새학기 시작",
+                            "url": "https://pyeongchon-m.goeay.kr/pyeongchon-m/main.do"
+                        }
+                    ]
+                },
+                {
+                    "id": "card-fam-5",
+                    "title": "🏠 본가소식",
+                    "quickLinks": [],
+                    "items": [
+                        {
+                            "tag": "가족",
+                            "text": "2026년 2월 17일 : 설날(준현-준후-준범-솔비-소은)",
+                            "url": "https://pyeongchon-m.goeay.kr/pyeongchon-m/main.do"
+                        }
+                    ]
+                },
+                {
+                    "id": "card-fam-6",
+                    "title": "🏠 처가소식",
+                    "quickLinks": [],
+                    "items": [
+                        {
+                            "tag": "가족",
+                            "text": "2026년 2월 20일 : 장모님 돌아가심",
+                            "url": "https://docs.google.com/document/d/1pTsoDFnICh95dBlSSsFrqXdqE3usSwx__OLeVzizW-U/edit?usp=sharing"
+                        }
+                    ]
+                }
+            ]
+        },
+        "economy": {
+            "name": "경제",
+            "layout": "grid",
+            "cards": [
+                {
+                    "id": "card-eco-1",
+                    "title": "📈 내역",
+                    "quickLinks": [],
+                    "items": [
+                        {
+                            "tag": "내역",
+                            "text": "단가와 대가차이",
+                            "url": "https://docs.google.com/document/d/1hrMGfTWHM76HsDlZz8F54ykcO383l7ksejgcauPmmCs/edit?usp=sharing"
+                        },
+                        {
+                            "tag": "내역",
+                            "text": "특정공법심의",
+                            "url": "https://docs.google.com/document/d/1TlpgfUbW0hDXtfKhFAI41DAsEK0ZHJKTOfhQ9cbne_I/edit?usp=sharing"
+                        }
+                    ]
+                },
+                {
+                    "id": "card-eco-2",
+                    "title": "📈 증시 현황",
+                    "quickLinks": [],
+                    "items": [
+                        {
+                            "tag": "경제",
+                            "text": "오늘의 코스피/코스닥 지수",
+                            "url": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        "hobby": {
+            "name": "취미",
+            "layout": "grid",
+            "cards": [
+                {
+                    "id": "card-hob-1",
+                    "title": "🌱 헬스 및 운동",
+                    "quickLinks": [
+                        {
+                            "tag": "골프",
+                            "text": "비거리 늘리기",
+                            "url": "https://www.youtube.com/shorts/uyWGENaWUD0"
+                        }
+                    ],
+                    "items": [
+                        {
+                            "tag": "취미",
+                            "text": "신나는 음악",
+                            "url": "https://youtu.be/2vbFDXYC0C8?si=grn6t1lBs8-obo4z"
+                        }
+                    ]
+                },
+                {
+                    "id": "card-hob-2",
+                    "title": "🌱 요리",
+                    "quickLinks": [],
+                    "items": [
+                        {
+                            "tag": "요리",
+                            "text": "오이초무침",
+                            "url": "https://youtube.com/shorts/KTrNzrnv0l8?si=7DcLX8m2dTrqRi_Y"
+                        },
+                        {
+                            "tag": "요리",
+                            "text": "감자볶음, 계란육계장",
+                            "url": "https://youtu.be/rFCUUXAqOlM?si=-b9SVQsy0BcMSgRo"
+                        },
+                        {
+                            "tag": "요리",
+                            "text": "배추나물무침",
+                            "url": "https://www.youtube.com/watch?v=SBJiJQZdZK4"
+                        },
+                        {
+                            "tag": "요리",
+                            "text": "무채나물(식초)",
+                            "url": "https://www.youtube.com/watch?v=w0D2v3ptfbU"
+                        },
+                        {
+                            "tag": "요리",
+                            "text": "마늘쫑",
+                            "url": "https://youtube.com/shorts/AWLXpg8b-Tg?si=OgRlv3osMy_NjPm_"
+                        },
+                        {
+                            "tag": "요리",
+                            "text": "꽈리어묵볶음",
+                            "url": "https://youtube.com/shorts/slvyuZhWOfM?si=RNA8LMXVYQNU59uV"
+                        },
+                        {
+                            "tag": "요리",
+                            "text": "계란육계장",
+                            "url": "https://www.youtube.com/watch?v=uhRshAFjocI"
+                        }
+                    ]
+                },
+                {
+                    "id": "card-hob-3",
+                    "title": "🌱 역사 및 과학 그리고 사랑",
+                    "quickLinks": [],
+                    "items": [
+                        {
+                            "tag": "취미",
+                            "text": "조선의 왕들(27인)랩",
+                            "url": "https://youtu.be/qCOrAQhKvWY?si=GO-v1h_1E5jMSb0n"
+                        },
+                        {
+                            "tag": "취미",
+                            "text": "갈릴레오 법칙",
+                            "url": "https://www.youtube.com/shorts/Bg4APtZ6yOgk"
+                        },
+                        {
+                            "tag": "취미",
+                            "text": "후라이팬 사용법",
+                            "url": "https://www.youtube.com/shorts/wWtj7YYS7YI"
+                        },
+                        {
+                            "tag": "취미",
+                            "text": "감자볶음",
+                            "url": "https://youtu.be/rFCUUXAqOlM?si=-b9SVQsy0BcMSgRo"
+                        },
+                        {
+                            "tag": "취미",
+                            "text": "오이초무침",
+                            "url": "https://youtube.com/shorts/KTrNzrnv0l8?si=7DcLX8m2dTrqRi_Y"
+                        },
+                        {
+                            "tag": "취미",
+                            "text": "인테리어",
+                            "url": "https://docs.google.com/document/d/1LiJpTi_vFKxts2-l1J0nIy-kuquH1lXT2kNegWAGTUc/edit?usp=sharing"
+                        }
+                    ]
+                },
+                {
+                    "id": "card-hob-4",
+                    "title": "🌱 정치및시사",
+                    "quickLinks": [],
+                    "items": [
+                        {
+                            "tag": "취미",
+                            "text": "매불쇼",
+                            "url": "https://www.youtube.com/@maebulshow"
+                        },
+                        {
+                            "tag": "취미",
+                            "text": "겸손은힘들다",
+                            "url": "https://www.youtube.com/@gyeomsonisnothing"
+                        }
+                    ]
+                },
+                {
+                    "id": "card-hob-5",
+                    "title": "🌱 동물 및 식물",
+                    "quickLinks": [],
+                    "items": [
+                        {
+                            "tag": "취미",
+                            "text": "필레아 페페로",
+                            "url": "https://www.coupang.com/np/search?q=%ED%95%84%EB%A0%88%EC%95%84%20%ED%8E%98%ED%8E%98%EB%A1%9C%EB%AF%B8%EC%98%A4%EC%9D%B4%EB%8D%B0%EC%8A%A4&channel=recent&traceId=mwmuo3ai"
+                        },
+                        {
+                            "tag": "취미",
+                            "text": "오이초무침",
+                            "url": "https://youtube.com/shorts/KTrNzrnv0l8?si=7DcLX8m2dTrqRi_Y"
+                        }
+                    ]
+                },
+                {
+                    "id": "card-hob-6",
+                    "title": "🌱 쇼핑",
+                    "quickLinks": [],
+                    "items": [
+                        {
+                            "tag": "취미",
+                            "text": "잡고기 매운탕",
+                            "url": "https://www.coupang.com/vp/products/8643434153?itemId=25086015990&vendorItemId=92089827089&sourceType=srp_product_ads&clickEventId=d46022e0-e3d7-11f1-963d-2cee16ac3dde&clickEventId=d46022e0-e3d7-11f1-963d-2cee16ac3dde&korePlacement=15&korePlacement=15&koreSubPlacement=1&koreSubPlacement=1&q=%EC%9E%A1%EA%B3%A0%EA%B8%B0+%EB%A7%A4%EC%9A%B4%ED%83%95&searchId=593709a48208299&searchRank=0&traceId=mwn3h2bw"
+                        },
+                        {
+                            "tag": "취미",
+                            "text": "오이초무침",
+                            "url": "https://youtube.com/shorts/KTrNzrnv0l8?si=7DcLX8m2dTrqRi_Y"
+                        }
+                    ]
+                }
+            ]
+        }
+    }
+};
+        /* EMBEDDED_DATA_END */
+
+        const STORAGE_KEY = "geontae_daily_dashboard_v1";
+
+        // 애플리케이션 상태
+        let appData = loadInitialData();
+        let activeTab = "main";
+        let isEditMode = false;
+        let searchQuery = "";
+        let confirmCallback = null;
+
+        // 초기 데이터 로드 (localStorage -> 내장 데이터 -> 기본 데이터 순)
+        function loadInitialData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    return JSON.parse(saved);
+                }
+            } catch (e) {
+                console.warn("로컬 스토리지 읽기 오류:", e);
+            }
+            if (EMBEDDED_DATA) {
+                return JSON.parse(JSON.stringify(EMBEDDED_DATA));
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+
+        // 데이터 자동 저장
+        function saveData(showToastMsg = "변경사항이 자동 저장되었습니다.") {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+                if (showToastMsg) showToast(showToastMsg);
+            } catch (e) {
+                showToast("저장에 실패했습니다. 브라우저 용량을 확인하세요.", "⚠️");
+            }
+        }
+
+        // 토스트 알림 표시
+        function showToast(msg, icon = "✅") {
+            const toast = document.getElementById("toast");
+            document.getElementById("toast-msg").textContent = msg;
+            document.getElementById("toast-icon").textContent = icon;
+            toast.classList.remove("translate-y-20", "opacity-0");
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.add("translate-y-20", "opacity-0");
+            }, 2600);
+        }
+
+        // 태그 색상 매핑
+        function getTagStyle(tag) {
+            const t = (tag || "").trim();
+            if (["업무", "회사"].includes(t)) return "bg-blue-100 text-blue-800";
+            if (["뉴스", "버스", "날씨"].includes(t)) return "bg-slate-200 text-slate-700";
+            if (["경제", "내역", "은행"].includes(t)) return "bg-amber-100 text-amber-800";
+            if (["가족", "입학"].includes(t)) return "bg-emerald-100 text-emerald-800";
+            if (["요리", "취미", "생일"].includes(t)) return "bg-lime-100 text-lime-800";
+            return "bg-indigo-100 text-indigo-800";
+        }
+
+        // HTML 이스케이프 (XSS 방지)
+        function escapeHtml(str) {
+            if (!str) return "";
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // =========================================================================
+        // 2. 화면 렌더링 엔진
+        // =========================================================================
+        function renderDashboard() {
+            const container = document.getElementById("dashboard-container");
+            const query = searchQuery.trim().toLowerCase();
+
+            // 검색어가 있을 때는 전체 탭에서 일치하는 항목을 모아 보여줌
+            if (query) {
+                renderSearchResults(container, query);
+                return;
+            }
+
+            const tabObj = appData.tabs[activeTab];
+            if (!tabObj) return;
+
+            if (tabObj.layout === "split") {
+                const leftCards = tabObj.cards.filter(c => c.panel !== "right");
+                const rightCards = tabObj.cards.filter(c => c.panel === "right");
+
+                container.innerHTML = `
+                    <div class="flex flex-col lg:flex-row gap-4">
+                        <div class="w-full lg:w-[42%] flex flex-col gap-4">
+                            ${leftCards.map(card => renderCardHTML(activeTab, card)).join("")}
+                        </div>
+                        <div class="w-full lg:w-[58%] flex flex-col gap-4">
+                            ${rightCards.map(card => renderCardHTML(activeTab, card)).join("")}
+                        </div>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        ${tabObj.cards.map(card => renderCardHTML(activeTab, card)).join("")}
+                    </div>
+                `;
+            }
+        }
+
+        // 검색 결과 렌더링
+        function renderSearchResults(container, query) {
+            let results = [];
+            Object.entries(appData.tabs).forEach(([tabId, tabObj]) => {
+                tabObj.cards.forEach(card => {
+                    if (card.isCalendar) return;
+                    (card.quickLinks || []).forEach(item => {
+                        if ((item.text + item.tag).toLowerCase().includes(query)) {
+                            results.push({ tabName: tabObj.name, cardTitle: card.title, item });
+                        }
+                    });
+                    (card.items || []).forEach(item => {
+                        if ((item.text + item.tag).toLowerCase().includes(query)) {
+                            results.push({ tabName: tabObj.name, cardTitle: card.title, item });
+                        }
+                    });
+                });
+            });
+
+            if (results.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-10 text-center shadow-sm border border-slate-200">
+                        <p class="text-slate-500 text-base">"<strong>${escapeHtml(searchQuery)}</strong>"에 대한 검색 결과가 없습니다.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="px-5 py-3.5 bg-[#1e293b] text-white font-bold flex items-center justify-between">
+                        <span>🔍 검색 결과 (${results.length}건)</span>
+                        <span class="text-xs font-normal text-slate-300">전체 탭 통합 검색</span>
+                    </div>
+                    <div class="p-4 divide-y divide-slate-100">
+                        ${results.map(r => `
+                            <div class="py-2.5 flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded text-xs font-bold ${getTagStyle(r.item.tag)}">${escapeHtml(r.item.tag)}</span>
+                                    ${r.item.url 
+                                        ? `<a href="${escapeHtml(r.item.url)}" target="_blank" rel="noopener noreferrer" class="text-slate-800 hover:text-sky-600 hover:underline font-medium text-sm sm:text-base">${escapeHtml(r.item.text)} ↗</a>`
+                                        : `<span class="text-slate-800 font-medium text-sm sm:text-base">${escapeHtml(r.item.text)}</span>`
+                                    }
+                                </div>
+                                <span class="text-xs text-slate-400 bg-slate-100 px-2 py-0.5 rounded">${escapeHtml(r.tabName)} &gt; ${escapeHtml(r.cardTitle)}</span>
+                            </div>
+                        `).join("")}
+                    </div>
+                </div>
+            `;
+        }
+
+        // 개별 카드 HTML 생성
+        function renderCardHTML(tabId, card) {
+            const editClass = isEditMode ? "edit-border" : "";
+            // 가족(family), 경제(economy), 취미(hobby) 탭에서는 한 줄에 2개씩 표기
+            const isTwoCol = ["family", "economy", "hobby"].includes(tabId);
+
+            // 구글 캘린더 전용 카드
+            if (card.isCalendar) {
+                return `
+                    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden flex flex-col">
+                        <div class="px-5 py-3 bg-[#1e293b] text-white font-bold text-base flex items-center justify-between">
+                            <span>${escapeHtml(card.title)}</span>
+                            <span class="text-xs font-normal text-slate-300">Google Calendar</span>
+                        </div>
+                        <div class="w-full bg-white">
+                            <iframe class="w-full h-[500px] border-0" src="${escapeHtml(card.calendarUrl)}" loading="lazy"></iframe>
+                        </div>
+                    </section>
+                `;
+            }
+
+            // 상단 가로 바로가기 링크 렌더링
+            const quickLinksHTML = (card.quickLinks && card.quickLinks.length > 0) ? `
+                <div class="pb-3 mb-3 border-b border-slate-100 flex flex-wrap items-center gap-x-4 gap-y-2">
+                    ${card.quickLinks.map((q, idx) => `
+                        <div class="inline-flex items-center gap-1.5 bg-slate-50 hover:bg-sky-50 px-2.5 py-1 rounded-lg border border-slate-200/70 transition">
+                            <span class="px-1.5 py-0.5 rounded text-[11px] font-bold ${getTagStyle(q.tag)}">${escapeHtml(q.tag)}</span>
+                            ${q.url 
+                                ? `<a href="${escapeHtml(q.url)}" target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-slate-700 hover:text-sky-600">${escapeHtml(q.text)}</a>`
+                                : `<span class="text-sm font-semibold text-slate-700">${escapeHtml(q.text)}</span>`
+                            }
+                            ${isEditMode ? `
+                                <span class="ml-1 inline-flex items-center gap-1 border-l border-slate-300 pl-1.5">
+                                    <button type="button" onclick="openEditItemModal('${tabId}', '${card.id}', ${idx}, true)" class="text-xs text-blue-600 hover:underline font-bold" title="수정">수정</button>
+                                    <button type="button" onclick="deleteItem('${tabId}', '${card.id}', ${idx}, true)" class="text-xs text-red-500 hover:underline font-bold" title="삭제">삭제</button>
+                                </span>
+                            ` : ""}
+                        </div>
+                    `).join("")}
+                </div>
+            ` : "";
+
+            // 일반 리스트 항목 렌더링 (가족/경제/취미는 한 줄에 2개씩 그리드 배치)
+            const listContainerClass = isTwoCol
+                ? "grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5"
+                : "divide-y divide-slate-100";
+
+            const listItemClass = isTwoCol
+                ? "py-2 border-b border-slate-100 flex items-start justify-between gap-2 group"
+                : "py-2.5 first:pt-0 last:pb-0 flex items-start justify-between gap-2 group";
+
+            const itemsHTML = (card.items && card.items.length > 0) ? `
+                <ul class="${listContainerClass}">
+                    ${card.items.map((item, idx) => `
+                        <li class="${listItemClass}">
+                            <div class="flex items-start gap-2 leading-relaxed min-w-0">
+                                <span class="mt-0.5 shrink-0 px-2 py-0.5 rounded text-xs font-bold ${getTagStyle(item.tag)}">${escapeHtml(item.tag)}</span>
+                                ${item.url 
+                                    ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="text-[15px] font-medium text-slate-700 hover:text-sky-600 hover:underline break-words">${escapeHtml(item.text)}</a>`
+                                    : `<span class="text-[15px] font-medium text-slate-700 break-words">${escapeHtml(item.text)}</span>`
+                                }
+                            </div>
+                            ${isEditMode ? `
+                                <div class="shrink-0 flex items-center gap-1 bg-slate-100 px-1.5 py-0.5 rounded-lg">
+                                    <button type="button" onclick="moveItem('${tabId}', '${card.id}', ${idx}, -1)" class="text-xs text-slate-600 hover:text-slate-900 font-bold" title="위로">▲</button>
+                                    <button type="button" onclick="moveItem('${tabId}', '${card.id}', ${idx}, 1)" class="text-xs text-slate-600 hover:text-slate-900 font-bold" title="아래로">▼</button>
+                                    <button type="button" onclick="openEditItemModal('${tabId}', '${card.id}', ${idx}, false)" class="text-xs text-blue-600 hover:underline font-bold">수정</button>
+                                    <button type="button" onclick="deleteItem('${tabId}', '${card.id}', ${idx}, false)" class="text-xs text-red-600 hover:underline font-bold">삭제</button>
+                                </div>
+                            ` : ""}
+                        </li>
+                    `).join("")}
+                </ul>
+            ` : (!quickLinksHTML ? `<p class="text-xs text-slate-400 py-2">등록된 항목이 없습니다.</p>` : "");
+
+            return `
+                <section class="bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow border border-slate-200/80 overflow-hidden flex flex-col ${editClass}">
+                    <div class="px-5 py-3 bg-[#1e293b] text-white font-bold text-base flex items-center justify-between gap-2">
+                        <span>${escapeHtml(card.title)}</span>
+                        ${isEditMode ? `
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="openAddItemModal('${tabId}', '${card.id}')" 
+                                    class="px-2.5 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-xs font-bold transition shadow-xs">
+                                    + 항목 추가
+                                </button>
+                                <button type="button" onclick="deleteCard('${tabId}', '${card.id}')" 
+                                    class="px-2 py-1 rounded-lg bg-red-500/80 hover:bg-red-500 text-white text-xs font-bold transition" title="카드 삭제">
+                                    삭제
+                                </button>
+                            </div>
+                        ` : ""}
+                    </div>
+                    <div class="p-4 flex-grow">
+                        ${quickLinksHTML}
+                        ${itemsHTML}
+                    </div>
+                </section>
+            `;
+        }
+
+        // =========================================================================
+        // 3. 항목 추가 / 수정 / 삭제 / 순서이동 로직
+        // =========================================================================
+        function openAddItemModal(tabId, cardId) {
+            document.getElementById("modal-title").textContent = "새 항목 추가";
+            document.getElementById("form-tab-id").value = tabId;
+            document.getElementById("form-card-id").value = cardId;
+            document.getElementById("form-item-index").value = "-1";
+            document.getElementById("form-is-quick").value = "false";
+            document.getElementById("form-as-pill").checked = false;
+            document.getElementById("quick-option-wrap").classList.remove("hidden");
+
+            const defaultTagMap = { main: "업무", family: "가족", economy: "경제", hobby: "취미" };
+            document.getElementById("form-tag").value = defaultTagMap[tabId] || "업무";
+            document.getElementById("form-text").value = "";
+            document.getElementById("form-url").value = "";
+
+            document.getElementById("item-modal").classList.remove("hidden");
+            document.getElementById("form-text").focus();
+        }
+
+        function openEditItemModal(tabId, cardId, index, isQuick) {
+            const card = appData.tabs[tabId].cards.find(c => c.id === cardId);
+            const list = isQuick ? card.quickLinks : card.items;
+            const item = list[index];
+
+            document.getElementById("modal-title").textContent = "항목 수정";
+            document.getElementById("form-tab-id").value = tabId;
+            document.getElementById("form-card-id").value = cardId;
+            document.getElementById("form-item-index").value = String(index);
+            document.getElementById("form-is-quick").value = String(isQuick);
+            document.getElementById("form-as-pill").checked = isQuick;
+            document.getElementById("quick-option-wrap").classList.add("hidden");
+
+            document.getElementById("form-tag").value = item.tag || "";
+            document.getElementById("form-text").value = item.text || "";
+            document.getElementById("form-url").value = item.url || "";
+
+            document.getElementById("item-modal").classList.remove("hidden");
+            document.getElementById("form-text").focus();
+        }
+
+        function deleteItem(tabId, cardId, index, isQuick) {
+            askConfirm("이 항목을 삭제하시겠습니까?", () => {
+                const card = appData.tabs[tabId].cards.find(c => c.id === cardId);
+                if (isQuick) {
+                    card.quickLinks.splice(index, 1);
+                } else {
+                    card.items.splice(index, 1);
+                }
+                saveData("항목이 삭제되었습니다.");
+                renderDashboard();
+            });
+        }
+
+        function moveItem(tabId, cardId, index, direction) {
+            const card = appData.tabs[tabId].cards.find(c => c.id === cardId);
+            const targetIdx = index + direction;
+            if (targetIdx < 0 || targetIdx >= card.items.length) return;
+            const temp = card.items[index];
+            card.items[index] = card.items[targetIdx];
+            card.items[targetIdx] = temp;
+            saveData("");
+            renderDashboard();
+        }
+
+        function deleteCard(tabId, cardId) {
+            askConfirm("이 카드 전체와 내부 항목을 모두 삭제하시겠습니까?", () => {
+                const tab = appData.tabs[tabId];
+                tab.cards = tab.cards.filter(c => c.id !== cardId);
+                saveData("카드가 삭제되었습니다.");
+                renderDashboard();
+            });
+        }
+
+        function askConfirm(message, onYes) {
+            document.getElementById("confirm-msg").textContent = message;
+            confirmCallback = onYes;
+            document.getElementById("confirm-modal").classList.remove("hidden");
+        }
+
+        // =========================================================================
+        // 4. GitHub 업로드용 독립 실행 HTML 파일 생성 및 다운로드
+        // =========================================================================
+        function downloadStandaloneHTML() {
+            let fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+            const serializedData = JSON.stringify(appData, null, 4);
+
+            const pattern = /\/\* EMBEDDED_DATA_START \*\/[\s\S]*?\/\* EMBEDDED_DATA_END \*\//;
+            const replacement = `/* EMBEDDED_DATA_START */\n        const EMBEDDED_DATA = ${serializedData};\n        /* EMBEDDED_DATA_END */`;
+
+            if (pattern.test(fullHtml)) {
+                fullHtml = fullHtml.replace(pattern, replacement);
+            }
+
+            const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "index.html";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast("index.html 다운로드 완료! GitHub에 그대로 올리시면 됩니다.", "🎉");
+        }
+
+        // =========================================================================
+        // 5. 이벤트 리스너 연결
+        // =========================================================================
+        document.addEventListener("DOMContentLoaded", () => {
+            renderDashboard();
+
+            // 탭 전환
+            document.querySelectorAll(".tab-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    activeTab = btn.dataset.tab;
+                    searchQuery = "";
+                    document.getElementById("search-input").value = "";
+                    document.getElementById("clear-search").classList.add("hidden");
+
+                    document.querySelectorAll(".tab-btn").forEach(b => {
+                        b.className = "tab-btn px-4 py-2 rounded-full text-sm font-bold transition-all bg-white/10 text-slate-200 hover:bg-white/20 whitespace-nowrap";
+                    });
+                    btn.className = "tab-btn px-4 py-2 rounded-full text-sm font-bold transition-all bg-sky-500 text-white shadow-sm whitespace-nowrap";
+
+                    renderDashboard();
+                });
+            });
+
+            // 빠른 검색
+            const searchInput = document.getElementById("search-input");
+            const clearSearchBtn = document.getElementById("clear-search");
+            searchInput.addEventListener("input", (e) => {
+                searchQuery = e.target.value;
+                clearSearchBtn.classList.toggle("hidden", !searchQuery);
+                renderDashboard();
+            });
+            clearSearchBtn.addEventListener("click", () => {
+                searchQuery = "";
+                searchInput.value = "";
+                clearSearchBtn.classList.add("hidden");
+                renderDashboard();
+            });
+
+            // 편집 모드 토글
+            const toggleEditBtn = document.getElementById("toggle-edit-btn");
+            toggleEditBtn.addEventListener("click", () => {
+                isEditMode = !isEditMode;
+                const banner = document.getElementById("edit-banner");
+                const label = document.getElementById("edit-label");
+
+                if (isEditMode) {
+                    banner.classList.remove("hidden");
+                    label.textContent = "편집 모드 ON (완료)";
+                    toggleEditBtn.classList.replace("bg-amber-500", "bg-amber-300");
+                } else {
+                    banner.classList.add("hidden");
+                    label.textContent = "편집 모드 OFF";
+                    toggleEditBtn.classList.replace("bg-amber-300", "bg-amber-500");
+                }
+                renderDashboard();
+            });
+
+            // HTML 파일 저장
+            document.getElementById("download-html-btn").addEventListener("click", downloadStandaloneHTML);
+
+            // 더보기 드롭다운 토글
+            const moreBtn = document.getElementById("more-menu-btn");
+            const moreDropdown = document.getElementById("more-dropdown");
+            moreBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                moreDropdown.classList.toggle("hidden");
+            });
+            document.addEventListener("click", () => moreDropdown.classList.add("hidden"));
+
+            // JSON 백업 내보내기
+            document.getElementById("export-json-btn").addEventListener("click", () => {
+                const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `건태데일리_백업_${new Date().toISOString().slice(0, 10)}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast("JSON 백업 파일이 저장되었습니다.");
+            });
+
+            // JSON 복원 불러오기
+            document.getElementById("import-json-input").addEventListener("change", (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        const parsed = JSON.parse(ev.target.result);
+                        if (parsed && parsed.tabs) {
+                            appData = parsed;
+                            saveData("백업 데이터를 성공적으로 복원했습니다!");
+                            renderDashboard();
+                        } else {
+                            showToast("올바른 백업 파일 형식이 아닙니다.", "⚠️");
+                        }
+                    } catch (err) {
+                        showToast("파일을 읽는 중 오류가 발생했습니다.", "⚠️");
+                    }
+                };
+                reader.readAsText(file);
+                e.target.value = "";
+            });
+
+            // 초기화 버튼
+            document.getElementById("reset-default-btn").addEventListener("click", () => {
+                askConfirm("모든 수정 내역을 지우고 초기 상태로 되돌리시겠습니까?", () => {
+                    localStorage.removeItem(STORAGE_KEY);
+                    appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                    renderDashboard();
+                    showToast("초기 상태로 복원되었습니다.");
+                });
+            });
+
+            // 항목 추가/수정 모달 저장
+            document.getElementById("item-form").addEventListener("submit", (e) => {
+                e.preventDefault();
+                const tabId = document.getElementById("form-tab-id").value;
+                const cardId = document.getElementById("form-card-id").value;
+                const index = parseInt(document.getElementById("form-item-index").value, 10);
+                const isQuick = document.getElementById("form-is-quick").value === "true";
+                const asPill = document.getElementById("form-as-pill").checked;
+
+                const newItem = {
+                    tag: document.getElementById("form-tag").value.trim() || "메모",
+                    text: document.getElementById("form-text").value.trim(),
+                    url: document.getElementById("form-url").value.trim()
+                };
+
+                const card = appData.tabs[tabId].cards.find(c => c.id === cardId);
+                if (!card.quickLinks) card.quickLinks = [];
+                if (!card.items) card.items = [];
+
+                if (index === -1) {
+                    if (asPill) {
+                        card.quickLinks.push(newItem);
+                    } else {
+                        card.items.push(newItem);
+                    }
+                } else {
+                    if (isQuick) {
+                        card.quickLinks[index] = newItem;
+                    } else {
+                        card.items[index] = newItem;
+                    }
+                }
+
+                saveData("항목이 저장되었습니다.");
+                document.getElementById("item-modal").classList.add("hidden");
+                renderDashboard();
+            });
+
+            // 모달 내 프리셋 태그 클릭
+            document.querySelectorAll(".preset-tag").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    document.getElementById("form-tag").value = btn.dataset.tag;
+                });
+            });
+
+            // 항목 모달 닫기
+            document.getElementById("close-modal-btn").addEventListener("click", () => {
+                document.getElementById("item-modal").classList.add("hidden");
+            });
+            document.getElementById("cancel-modal-btn").addEventListener("click", () => {
+                document.getElementById("item-modal").classList.add("hidden");
+            });
+
+            // 새 카드 추가 모달 열기
+            document.getElementById("add-card-btn").addEventListener("click", () => {
+                document.getElementById("new-card-title").value = "";
+                const panelWrap = document.getElementById("panel-select-wrap");
+                panelWrap.classList.toggle("hidden", activeTab !== "main");
+                document.getElementById("card-modal").classList.remove("hidden");
+                document.getElementById("new-card-title").focus();
+            });
+
+            // 새 카드 생성 제출
+            document.getElementById("card-form").addEventListener("submit", (e) => {
+                e.preventDefault();
+                const title = document.getElementById("new-card-title").value.trim();
+                if (!title) return;
+
+                const newCard = {
+                    id: "card-" + Date.now(),
+                    title: title,
+                    panel: activeTab === "main" ? document.getElementById("new-card-panel").value : undefined,
+                    quickLinks: [],
+                    items: []
+                };
+
+                appData.tabs[activeTab].cards.push(newCard);
+                saveData("새 카드가 추가되었습니다.");
+                document.getElementById("card-modal").classList.add("hidden");
+                renderDashboard();
+            });
+
+            document.getElementById("close-card-modal").addEventListener("click", () => {
+                document.getElementById("card-modal").classList.add("hidden");
+            });
+            document.getElementById("cancel-card-modal").addEventListener("click", () => {
+                document.getElementById("card-modal").classList.add("hidden");
+            });
+
+            // 확인 다이얼로그 버튼
+            document.getElementById("confirm-no").addEventListener("click", () => {
+                document.getElementById("confirm-modal").classList.add("hidden");
+                confirmCallback = null;
+            });
+            document.getElementById("confirm-yes").addEventListener("click", () => {
+                document.getElementById("confirm-modal").classList.add("hidden");
+                if (typeof confirmCallback === "function") {
+                    confirmCallback();
+                    confirmCallback = null;
+                }
+            });
+        });
+    </script>
+
+</body></html>
