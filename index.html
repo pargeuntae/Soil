@@ -1,17 +1,25 @@
 <!DOCTYPE html>
-<html lang="ko"><head>
+<html lang="ko">
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>건태 데일리</title>
+    <title>건태 데일리 - 나만의 신문</title>
     <!-- Tailwind CSS 로드 -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Pretendard 웹폰트 -->
+    <!-- Pretendard & Noto Serif KR 웹폰트 (신문 헤드라인용) -->
     <link rel="stylesheet" as="style" crossorigin="" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Pretendard', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: #f1f5f9;
+            background-color: #f4f5f7;
             color: #1e293b;
+        }
+        /* 신문 제호 및 헤드라인 전용 명조체 */
+        .font-serif-kr {
+            font-family: 'Noto Serif KR', 'Batang', serif;
         }
         /* 스크롤바 깔끔하게 처리 */
         .no-scrollbar::-webkit-scrollbar {
@@ -21,7 +29,7 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
-        /* 편집 모드 점선 테두리 애니메이션 */
+        /* 편집 모드 점선 테두리 */
         .edit-border {
             outline: 2px dashed #3b82f6;
             outline-offset: -2px;
@@ -32,11 +40,11 @@
 
     <!-- 상단 고정 내비게이션 바 -->
     <header class="sticky top-0 z-40 bg-[#1e293b] text-white shadow-md">
-        <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <!-- 좌측: 타이틀 및 탭 버튼 -->
             <div class="flex items-center gap-3 overflow-x-auto no-scrollbar w-full lg:w-auto">
                 <div class="flex items-center gap-2 pr-2 border-r border-slate-600 shrink-0">
-                    <span class="text-xl">📘</span>
+                    <span class="text-xl">📰</span>
                     <h1 class="font-bold text-lg tracking-tight text-white">건태 데일리</h1>
                 </div>
                 <nav id="tab-nav" class="flex items-center gap-1.5" role="tablist">
@@ -50,8 +58,8 @@
             <!-- 우측: 빠른 검색 + 편집 및 내보내기 컨트롤 -->
             <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-between lg:justify-end">
                 <!-- 검색창 -->
-                <div class="relative flex-grow sm:flex-grow-0 sm:w-56">
-                    <input type="text" id="search-input" placeholder="링크·메모 빠른 검색..." class="w-full bg-slate-800 text-sm text-white placeholder-slate-400 rounded-full pl-9 pr-7 py-1.5 border border-slate-600 focus:outline-none focus:border-sky-400 transition">
+                <div class="relative flex-grow sm:flex-grow-0 sm:w-60">
+                    <input type="text" id="search-input" placeholder="제목·요약·느낌 통합 검색..." class="w-full bg-slate-800 text-sm text-white placeholder-slate-400 rounded-full pl-9 pr-7 py-1.5 border border-slate-600 focus:outline-none focus:border-sky-400 transition">
                     <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                     </svg>
@@ -97,13 +105,13 @@
 
         <!-- 편집 모드 안내 배너 -->
         <div id="edit-banner" class="bg-amber-100 text-amber-900 border-b border-amber-300 px-4 py-2 text-xs sm:text-sm hidden">
-            <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2 font-medium">
                     <span class="px-2 py-0.5 bg-amber-500 text-white rounded font-bold text-xs">편집 중</span>
-                    <span>각 카드의 <strong>[+ 항목 추가]</strong>나 항목 옆 <strong>[수정/삭제]</strong>를 눌러 바로 고치세요. 완료 후 우측 상단 <strong>[💾 HTML 저장]</strong>을 누르면 GitHub에 올릴 파일이 다운로드됩니다!</span>
+                    <span>각 섹션의 <strong>[+ 기사/항목 추가]</strong>나 항목 옆 <strong>[수정/삭제]</strong>로 요약과 나의 느낌을 자유롭게 기록하세요. 완료 후 <strong>[💾 HTML 저장]</strong>을 누르면 파일이 저장됩니다.</span>
                 </div>
                 <button type="button" id="add-card-btn" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-bold transition">
-                    + 현재 탭에 새 카드 추가
+                    + 현재 탭에 새 섹션(카드) 추가
                 </button>
             </div>
         </div>
@@ -116,49 +124,83 @@
     </div>
 
     <!-- 메인 콘텐츠 영역 -->
-    <main id="dashboard-container" class="flex-grow max-w-[1600px] w-full mx-auto p-4 sm:p-5"></main>
+    <main id="dashboard-container" class="flex-grow max-w-[1440px] w-full mx-auto p-4 sm:p-6"></main>
+
+    <!-- 푸터 -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-[1440px] mx-auto px-4 text-center text-xs text-slate-400">
+            © 건태 데일리 (Geontae Daily) · 나만의 경제·건설·일상 스크랩 신문
+        </div>
+    </footer>
 
     <!-- 항목 추가 / 수정 모달 -->
     <div id="item-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
-            <div class="px-5 py-4 bg-[#1e293b] text-white flex items-center justify-between">
-                <h3 id="modal-title" class="font-bold text-base">항목 수정</h3>
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 max-h-[92vh] flex flex-col">
+            <div class="px-5 py-4 bg-[#1e293b] text-white flex items-center justify-between shrink-0">
+                <h3 id="modal-title" class="font-bold text-base">기사 / 항목 수정</h3>
                 <button type="button" id="close-modal-btn" class="text-slate-300 hover:text-white text-lg font-bold">✕</button>
             </div>
-            <form id="item-form" class="p-5 space-y-4">
+            <form id="item-form" class="p-5 space-y-3.5 overflow-y-auto">
                 <input type="hidden" id="form-tab-id" value="main">
-                <input type="hidden" id="form-card-id" value="card-main-news">
-                <input type="hidden" id="form-item-index" value="1">
+                <input type="hidden" id="form-card-id" value="">
+                <input type="hidden" id="form-item-index" value="-1">
                 <input type="hidden" id="form-is-quick" value="false">
 
-                <div id="quick-option-wrap" class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200 hidden">
-                    <input type="checkbox" id="form-as-pill" class="w-4 h-4 text-sky-600 rounded">
-                    <label for="form-as-pill" class="text-xs sm:text-sm font-medium text-slate-700 cursor-pointer">
-                        상단 가로 한 줄(바로가기 버튼 형태)로 배치하기
+                <div id="quick-option-wrap" class="flex flex-wrap items-center gap-4 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                    <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-700 cursor-pointer">
+                        <input type="checkbox" id="form-as-pill" class="w-4 h-4 text-sky-600 rounded">
+                        상단 바로가기 버튼으로 배치
+                    </label>
+                    <label id="headline-option-wrap" class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-rose-700 cursor-pointer">
+                        <input type="checkbox" id="form-is-headline" class="w-4 h-4 text-rose-600 rounded">
+                        ⭐ 대표 헤드라인 기사로 표시
                     </label>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">분류 태그 (예: 업무, 뉴스, 가족, 요리, 취미)</label>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">분류 태그</label>
                     <div class="flex gap-1.5 mb-2 flex-wrap">
-                        <button type="button" class="preset-tag px-2 py-0.5 text-xs rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold" data-tag="업무">업무</button>
-                        <button type="button" class="preset-tag px-2 py-0.5 text-xs rounded bg-sky-100 hover:bg-sky-200 text-sky-700 font-semibold" data-tag="뉴스">뉴스</button>
-                        <button type="button" class="preset-tag px-2 py-0.5 text-xs rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-700 font-semibold" data-tag="가족">가족</button>
+                        <button type="button" class="preset-tag px-2 py-0.5 text-xs rounded bg-rose-100 hover:bg-rose-200 text-rose-700 font-semibold" data-tag="입찰">입찰</button>
+                        <button type="button" class="preset-tag px-2 py-0.5 text-xs rounded bg-blue-100 hover:bg-blue-200 text-blue-700 font-semibold" data-tag="업무">업무</button>
+                        <button type="button" class="preset-tag px-2 py-0.5 text-xs rounded bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold" data-tag="뉴스">뉴스</button>
                         <button type="button" class="preset-tag px-2 py-0.5 text-xs rounded bg-amber-100 hover:bg-amber-200 text-amber-700 font-semibold" data-tag="경제">경제</button>
+                        <button type="button" class="preset-tag px-2 py-0.5 text-xs rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-700 font-semibold" data-tag="가족">가족</button>
                         <button type="button" class="preset-tag px-2 py-0.5 text-xs rounded bg-lime-100 hover:bg-lime-200 text-lime-700 font-semibold" data-tag="요리">요리</button>
                         <button type="button" class="preset-tag px-2 py-0.5 text-xs rounded bg-purple-100 hover:bg-purple-200 text-purple-700 font-semibold" data-tag="취미">취미</button>
                     </div>
-                    <input type="text" id="form-tag" placeholder="태그 입력 (예: 업무)" required="" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sky-500">
+                    <input type="text" id="form-tag" placeholder="태그 입력 (예: 입찰, 업무, 뉴스)" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sky-500">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">제목 / 메모 내용 *</label>
-                    <input type="text" id="form-text" placeholder="표시할 제목이나 메모를 입력하세요" required="" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sky-500">
+                    <label class="block text-xs font-bold text-slate-600 mb-1">제목 / 헤드라인 *</label>
+                    <input type="text" id="form-text" placeholder="기사 제목이나 메모 내용을 입력하세요" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sky-500">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">출처 (선택)</label>
+                        <input type="text" id="form-source" placeholder="예: 대한경제, 나라장터, 다음" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sky-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">날짜 (선택)</label>
+                        <input type="text" id="form-date" placeholder="예: 2026.12.18" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sky-500">
+                    </div>
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">연결 링크 URL (없으면 비워두세요)</label>
                     <input type="text" id="form-url" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sky-500">
+                </div>
+
+                <div id="extended-fields-wrap" class="space-y-3 pt-1 border-t border-slate-100">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">📋 핵심 요약 (Summary)</label>
+                        <textarea id="form-summary" rows="2" placeholder="기사나 자료의 핵심 내용을 간략히 요약해 보세요." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sky-500"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-amber-800 mb-1">✍️ 나의 느낌 / 한줄평 / 인사이트</label>
+                        <textarea id="form-feeling" rows="2" placeholder="이 정보에 대한 내 생각, 업무 적용 아이디어, 느낌을 자유롭게 기록하세요." class="w-full px-3.5 py-2 rounded-xl border border-amber-300 bg-amber-50/40 text-sm focus:outline-none focus:border-amber-500"></textarea>
+                    </div>
                 </div>
 
                 <div class="pt-2 flex justify-end gap-2">
@@ -173,30 +215,30 @@
     <div id="card-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden border border-slate-200">
             <div class="px-5 py-4 bg-[#1e293b] text-white flex items-center justify-between">
-                <h3 class="font-bold text-base">새 카드 박스 추가</h3>
+                <h3 class="font-bold text-base">새 섹션(카드) 추가</h3>
                 <button type="button" id="close-card-modal" class="text-slate-300 hover:text-white text-lg font-bold">✕</button>
             </div>
             <form id="card-form" class="p-5 space-y-4">
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">카드 제목 (이모지 포함 가능)</label>
-                    <input type="text" id="new-card-title" placeholder="예: 📌 지반기술 자료실" required="" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sky-500">
+                    <label class="block text-xs font-bold text-slate-600 mb-1">섹션/카드 제목 (이모지 포함 가능)</label>
+                    <input type="text" id="new-card-title" placeholder="예: 📌 토질·지반 기술 스크랩" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sky-500">
                 </div>
                 <div id="panel-select-wrap" class="hidden">
                     <label class="block text-xs font-bold text-slate-600 mb-1">배치 위치 (뉴스/업무 탭)</label>
                     <select id="new-card-panel" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
-                        <option value="right">오른쪽 패널 (업무 자료 영역)</option>
-                        <option value="left">왼쪽 패널 (주요 뉴스 아래)</option>
+                        <option value="left">좌측 메인 면 (신문 기사 그리드)</option>
+                        <option value="right">우측 사이드 면 (주요 뉴스 리스트/메모)</option>
                     </select>
                 </div>
                 <div class="pt-2 flex justify-end gap-2">
                     <button type="button" id="cancel-card-modal" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">취소</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold">카드 생성</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold">섹션 생성</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- 확인 다이얼로그 모달 (confirm() 대체) -->
+    <!-- 확인 다이얼로그 모달 -->
     <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 border border-slate-200">
             <h4 class="font-bold text-base text-slate-800 mb-2">확인해 주세요</h4>
@@ -210,41 +252,73 @@
 
     <script id="dashboard-script">
         // =========================================================================
-        // 1. 기본 데이터 구조
+        // 1. 기본 데이터 및 내장 데이터 (업무일정 캘린더 삭제 완료)
         // =========================================================================
         const DEFAULT_DATA = {
             tabs: {
                 main: {
                     name: "뉴스/업무",
-                    layout: "split",
+                    layout: "newspaper",
                     cards: [
                         {
                             id: "card-main-news",
-                            title: "📰 오늘의 주요 뉴스",
+                            title: "📰 오늘의 주요 뉴스 & 스크랩",
                             panel: "left",
                             quickLinks: [
                                 { tag: "회사", text: "(주)이산", url: "https://ep.isaneng.co.kr/s_index_ISAN.aspx?linkurl=" },
                                 { tag: "날씨", text: "날씨", url: "https://www.weather.go.kr/w/index.do" },
                                 { tag: "경제", text: "코스피", url: "https://www.msn.com/ko-kr/money/indexdetails/ks11-kr-index/fi-ajsd6h?uxmode=ruby&ocid=widgetonlockscreen&id=ajsd6h" },
-                                { tag: "뉴스", text: "영어공부", url: "https://docs.google.com/document/d/1h_rRsxBCq_qfdq23rd3b9EsIdWq3wvgROYZxY9T512E/edit?usp=sharing" },
+                                { tag: "취미", text: "구글번역", url: "https://translate.google.com/?hl=ko&tab=TT&sl=auto&tl=ja&op=translate" },
                                 { tag: "버스", text: "마 5-1", url: "https://www.gbis.go.kr/gbis2014/schBus.action?cmd=mainSearchText&gubun=busInfo&searchText=5-1&routeId=241250001" }
                             ],
                             items: [
-                                { tag: "업무", text: "요약문 그림파일 넣기/ 도면을 삽도화", url: "" },
-                                { tag: "뉴스", text: "다음", url: "https://www.daum.net/" },
-                                { tag: "뉴스", text: "260305 : 터널단면 자동화(sjxtech.kr)", url: "https://sjxtech.kr" },
-                                { tag: "뉴스", text: "260305 : 삼거N지구 급경사지 민전무님과 협의", url: "" },
-                                { tag: "뉴스", text: "260305 : 상하수도부 협조전", url: "" }
+                                {
+                                    tag: "입찰",
+                                    text: "사평지구, 산사태골지구(사전규격 공고)",
+                                    url: "https://www.g2b.go.kr/",
+                                    source: "나라장터",
+                                    date: "2026.12.18",
+                                    summary: "사평지구 및 산사태골지구 관련 사전규격 공고 내역 확인 및 입찰 참여 여부 검토 필요.",
+                                    feeling: "사전규격 단계에서 과업 범위와 지반조사 물량을 미리 꼼꼼히 체크해 두자.",
+                                    isHeadline: true
+                                },
+                                {
+                                    tag: "업무",
+                                    text: "봉평에 재결재 시도 / 바닥 고이기 / 냄새 제거 / 콘센트 설치",
+                                    url: "https://www.daum.net/",
+                                    source: "업무메모",
+                                    date: "",
+                                    summary: "현장 및 시설 관련 보완 사항 정리.",
+                                    feeling: "우선순위를 정해 하나씩 빠르게 처리하고 사진으로 기록해 두기."
+                                },
+                                {
+                                    tag: "업무",
+                                    text: "261130 : 대표단면 / 삽도수정 / 세미나",
+                                    url: "https://sjxtech.kr",
+                                    source: "sjxtech.kr",
+                                    date: "2026.11.30",
+                                    summary: "대표단면 작성 및 삽도 수정 작업, 세미나 자료 준비.",
+                                    feeling: "자동화 툴을 활용하면 반복 도면 수정 시간을 크게 줄일 수 있을 것 같다."
+                                },
+                                {
+                                    tag: "가족",
+                                    text: "20261130 : 큰형용돈보내기(완료)",
+                                    url: "",
+                                    source: "개인메모",
+                                    date: "2026.11.30",
+                                    summary: "",
+                                    feeling: ""
+                                },
+                                {
+                                    tag: "가족",
+                                    text: "용돈보내기",
+                                    url: "",
+                                    source: "개인메모",
+                                    date: "",
+                                    summary: "",
+                                    feeling: ""
+                                }
                             ]
-                        },
-                        {
-                            id: "card-main-calendar",
-                            title: "📅 업무 일정",
-                            panel: "left",
-                            isCalendar: true,
-                            calendarUrl: "https://calendar.google.com/calendar/embed?src=parkjiban933%40gmail.com&src=ambi4vgbk7qj5hai4kb19fu1q0%40group.calendar.google.com&ctz=Asia%2FSeoul&mode=MONTH&showTitle=0&showNav=1&showDate=1&showPrint=0&showTabs=0&showCalendars=0&showTz=0",
-                            quickLinks: [],
-                            items: []
                         },
                         {
                             id: "card-main-work",
@@ -252,8 +326,24 @@
                             panel: "right",
                             quickLinks: [],
                             items: [
-                                { tag: "업무", text: "황금동 및 울산반딧불이 실적받기(김동우)", url: "" },
-                                { tag: "업무", text: "신안산선 추가 과업은 관리원 발표끝나고 검토(?)", url: "" }
+                                {
+                                    tag: "업무",
+                                    text: "황금동 및 울산반딧불이 실적받기(김동우)",
+                                    url: "",
+                                    source: "업무협조",
+                                    date: "",
+                                    summary: "김동우 담당자에게 실적 증빙 자료 수령.",
+                                    feeling: ""
+                                },
+                                {
+                                    tag: "업무",
+                                    text: "신안산선 추가 과업은 관리원 발표끝나고 검토(?)",
+                                    url: "",
+                                    source: "업무메모",
+                                    date: "",
+                                    summary: "관리원 발표 일정 확인 후 추가 과업 범위 검토 예정.",
+                                    feeling: ""
+                                }
                             ]
                         }
                     ]
@@ -295,7 +385,9 @@
                             title: "👦 준후네 소식",
                             quickLinks: [],
                             items: [
-                                { tag: "가족", text: "2026년 3월 2일 : 2학년 새학기 시작", url: "https://pyeongchon-m.goeay.kr/pyeongchon-m/main.do" }
+                                { tag: "가족", text: "2026년 3월 2일 : 2학년 새학기 시작", url: "https://pyeongchon-m.goeay.kr/pyeongchon-m/main.do" },
+                                { tag: "가족", text: "꿈이 완성되기 어렵고 작아지는 이유", url: "https://www.youtube.com/shorts/OwDcRyAJNFQ" },
+                                { tag: "가족", text: "공부의 이유 F버젼(위로 : 죽고싶을때 그만둬), T버젼(견뎌 힘)", url: "https://www.youtube.com/shorts/ie6s15PKa4I" }
                             ]
                         },
                         {
@@ -346,7 +438,9 @@
                         {
                             id: "card-hob-1",
                             title: "🌱 헬스 및 운동",
-                            quickLinks: [],
+                            quickLinks: [
+                                { tag: "골프", text: "비거리 늘리기", url: "https://www.youtube.com/shorts/uyWGENaWUD0" }
+                            ],
                             items: [
                                 { tag: "취미", text: "신나는 음악", url: "https://youtu.be/2vbFDXYC0C8?si=grn6t1lBs8-obo4z" }
                             ]
@@ -356,12 +450,13 @@
                             title: "🌱 요리",
                             quickLinks: [],
                             items: [
-                                { tag: "요리", text: "감자볶음", url: "https://youtu.be/rFCUUXAqOlM?si=-b9SVQsy0BcMSgRo" },
-                                { tag: "요리", text: "오이초무침", url: "https://youtube.com/shorts/KTrNzrnv0l8?si=7DcLX8m2dTrqRi_Y" },
+                                { tag: "요리", text: "무 김치", url: "https://www.youtube.com/shorts/FqQ2GruGGUw" },
+                                { tag: "요리", text: "감자볶음, 계란육계장", url: "https://youtu.be/rFCUUXAqOlM?si=-b9SVQsy0BcMSgRo" },
                                 { tag: "요리", text: "배추나물무침", url: "https://www.youtube.com/watch?v=SBJiJQZdZK4" },
                                 { tag: "요리", text: "무채나물(식초)", url: "https://www.youtube.com/watch?v=w0D2v3ptfbU" },
                                 { tag: "요리", text: "마늘쫑", url: "https://youtube.com/shorts/AWLXpg8b-Tg?si=OgRlv3osMy_NjPm_" },
-                                { tag: "요리", text: "꽈리어묵볶음", url: "https://youtube.com/shorts/slvyuZhWOfM?si=RNA8LMXVYQNU59uV" }
+                                { tag: "요리", text: "꽈리어묵볶음", url: "https://youtube.com/shorts/slvyuZhWOfM?si=RNA8LMXVYQNU59uV" },
+                                { tag: "요리", text: "계란육계장", url: "https://www.youtube.com/watch?v=uhRshAFjocI" }
                             ]
                         },
                         {
@@ -369,7 +464,7 @@
                             title: "🌱 역사 및 과학 그리고 사랑",
                             quickLinks: [],
                             items: [
-                                { tag: "취미", text: "조선의 왕들(27인)랩", url: "https://youtu.be/qCOrAQhKvWY?si=GO-v1h_1E5jMSb0n" },
+                                { tag: "취미", text: "유리 및 필터 기름 제거", url: "https://www.youtube.com/watch?v=jjYqVYQW1lg" },
                                 { tag: "취미", text: "갈릴레오 법칙", url: "https://www.youtube.com/shorts/Bg4APtZ6yOgk" },
                                 { tag: "취미", text: "후라이팬 사용법", url: "https://www.youtube.com/shorts/wWtj7YYS7YI" },
                                 { tag: "취미", text: "감자볶음", url: "https://youtu.be/rFCUUXAqOlM?si=-b9SVQsy0BcMSgRo" },
@@ -409,17 +504,17 @@
             }
         };
 
-        // 내보내기 시 갱신되는 내장 데이터 슬롯 (HTML 저장 버튼 클릭 시 이 부분이 최신 데이터로 치환됨)
+        // 내보내기 시 갱신되는 내장 데이터 슬롯
         /* EMBEDDED_DATA_START */
         const EMBEDDED_DATA = {
     "tabs": {
         "main": {
             "name": "뉴스/업무",
-            "layout": "split",
+            "layout": "newspaper",
             "cards": [
                 {
                     "id": "card-main-news",
-                    "title": "📰 오늘의 주요 뉴스",
+                    "title": "📰 오늘의 주요 뉴스 & 스크랩",
                     "panel": "left",
                     "quickLinks": [
                         {
@@ -452,38 +547,50 @@
                         {
                             "tag": "입찰",
                             "text": "사평지구, 산사태골지구(사전규격 공고)",
-                            "url": "https://www.g2b.go.kr/"
+                            "url": "https://www.g2b.go.kr/",
+                            "source": "나라장터",
+                            "date": "2026.12.18",
+                            "summary": "사평지구 및 산사태골지구 관련 사전규격 공고 내역 확인 및 입찰 참여 여부 검토 필요.",
+                            "feeling": "사전규격 단계에서 과업 범위와 지반조사 물량을 미리 꼼꼼히 체크해 두자.",
+                            "isHeadline": true
                         },
                         {
                             "tag": "업무",
                             "text": "봉평에 재결재 시도 / 바닥 고이기 / 냄새 제거 / 콘센트 설치",
-                            "url": "https://www.daum.net/"
+                            "url": "https://www.daum.net/",
+                            "source": "업무메모",
+                            "date": "",
+                            "summary": "현장 및 시설 관련 보완 사항 정리.",
+                            "feeling": "우선순위를 정해 하나씩 빠르게 처리하고 사진으로 기록해 두기."
                         },
                         {
                             "tag": "업무",
                             "text": "261130 : 대표단면 / 삽도수정 / 세미나",
-                            "url": "https://sjxtech.kr"
+                            "url": "https://sjxtech.kr",
+                            "source": "sjxtech.kr",
+                            "date": "2026.11.30",
+                            "summary": "대표단면 작성 및 삽도 수정 작업, 세미나 자료 준비.",
+                            "feeling": "자동화 툴을 활용하면 반복 도면 수정 시간을 크게 줄일 수 있을 것 같다."
                         },
                         {
                             "tag": "가족",
                             "text": "20261130 : 큰형용돈보내기(완료)",
-                            "url": ""
+                            "url": "",
+                            "source": "개인메모",
+                            "date": "2026.11.30",
+                            "summary": "",
+                            "feeling": ""
                         },
                         {
                             "tag": "가족",
                             "text": "용돈보내기",
-                            "url": ""
+                            "url": "",
+                            "source": "개인메모",
+                            "date": "",
+                            "summary": "",
+                            "feeling": ""
                         }
                     ]
-                },
-                {
-                    "id": "card-main-calendar",
-                    "title": "📅 업무 일정",
-                    "panel": "left",
-                    "isCalendar": true,
-                    "calendarUrl": "https://calendar.google.com/calendar/embed?src=parkjiban933%40gmail.com&src=ambi4vgbk7qj5hai4kb19fu1q0%40group.calendar.google.com&ctz=Asia%2FSeoul&mode=MONTH&showTitle=0&showNav=1&showDate=1&showPrint=0&showTabs=0&showCalendars=0&showTz=0",
-                    "quickLinks": [],
-                    "items": []
                 },
                 {
                     "id": "card-main-work",
@@ -494,12 +601,20 @@
                         {
                             "tag": "업무",
                             "text": "황금동 및 울산반딧불이 실적받기(김동우)",
-                            "url": ""
+                            "url": "",
+                            "source": "업무협조",
+                            "date": "",
+                            "summary": "김동우 담당자에게 실적 증빙 자료 수령.",
+                            "feeling": ""
                         },
                         {
                             "tag": "업무",
                             "text": "신안산선 추가 과업은 관리원 발표끝나고 검토(?)",
-                            "url": ""
+                            "url": "",
+                            "source": "업무메모",
+                            "date": "",
+                            "summary": "관리원 발표 일정 확인 후 추가 과업 범위 검토 예정.",
+                            "feeling": ""
                         }
                     ]
                 }
@@ -574,6 +689,16 @@
                             "tag": "가족",
                             "text": "2026년 3월 2일 : 2학년 새학기 시작",
                             "url": "https://pyeongchon-m.goeay.kr/pyeongchon-m/main.do"
+                        },
+                        {
+                            "tag": "가족",
+                            "text": "꿈이 완성되기 어렵고 작아지는 이유",
+                            "url": "https://www.youtube.com/shorts/OwDcRyAJNFQ"
+                        },
+                        {
+                            "tag": "가족",
+                            "text": "공부의 이유 F버젼(위로 : 죽고싶을때 그만둬), T버젼(견뎌 힘)",
+                            "url": "https://www.youtube.com/shorts/ie6s15PKa4I"
                         }
                     ]
                 },
@@ -667,8 +792,8 @@
                     "items": [
                         {
                             "tag": "요리",
-                            "text": "오이초무침",
-                            "url": "https://youtube.com/shorts/KTrNzrnv0l8?si=7DcLX8m2dTrqRi_Y"
+                            "text": "무 김치",
+                            "url": "https://www.youtube.com/shorts/FqQ2GruGGUw"
                         },
                         {
                             "tag": "요리",
@@ -709,8 +834,8 @@
                     "items": [
                         {
                             "tag": "취미",
-                            "text": "조선의 왕들(27인)랩",
-                            "url": "https://youtu.be/qCOrAQhKvWY?si=GO-v1h_1E5jMSb0n"
+                            "text": "유리 및 필터 기름 제거",
+                            "url": "https://www.youtube.com/watch?v=jjYqVYQW1lg"
                         },
                         {
                             "tag": "취미",
@@ -798,30 +923,32 @@
 
         const STORAGE_KEY = "geontae_daily_dashboard_v1";
 
-        // 애플리케이션 상태
         let appData = loadInitialData();
         let activeTab = "main";
         let isEditMode = false;
         let searchQuery = "";
         let confirmCallback = null;
 
-        // 초기 데이터 로드 (localStorage -> 내장 데이터 -> 기본 데이터 순)
+        // 초기 데이터 로드 (기존에 캘린더 카드가 localStorage에 남아있을 경우 자동 제거)
         function loadInitialData() {
+            let data = null;
             try {
                 const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) {
-                    return JSON.parse(saved);
-                }
+                if (saved) data = JSON.parse(saved);
             } catch (e) {
                 console.warn("로컬 스토리지 읽기 오류:", e);
             }
-            if (EMBEDDED_DATA) {
-                return JSON.parse(JSON.stringify(EMBEDDED_DATA));
+            if (!data) {
+                data = EMBEDDED_DATA ? JSON.parse(JSON.stringify(EMBEDDED_DATA)) : JSON.parse(JSON.stringify(DEFAULT_DATA));
             }
-            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+            // 기존 저장 데이터에 캘린더가 남아있으면 제거하고 신문 레이아웃으로 전환
+            if (data.tabs && data.tabs.main) {
+                data.tabs.main.layout = "newspaper";
+                data.tabs.main.cards = (data.tabs.main.cards || []).filter(c => !c.isCalendar && c.id !== "card-main-calendar");
+            }
+            return data;
         }
 
-        // 데이터 자동 저장
         function saveData(showToastMsg = "변경사항이 자동 저장되었습니다.") {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
@@ -831,7 +958,6 @@
             }
         }
 
-        // 토스트 알림 표시
         function showToast(msg, icon = "✅") {
             const toast = document.getElementById("toast");
             document.getElementById("toast-msg").textContent = msg;
@@ -843,9 +969,9 @@
             }, 2600);
         }
 
-        // 태그 색상 매핑
         function getTagStyle(tag) {
             const t = (tag || "").trim();
+            if (["입찰", "특보", "중요"].includes(t)) return "bg-rose-100 text-rose-800 border border-rose-200";
             if (["업무", "회사"].includes(t)) return "bg-blue-100 text-blue-800";
             if (["뉴스", "버스", "날씨"].includes(t)) return "bg-slate-200 text-slate-700";
             if (["경제", "내역", "은행"].includes(t)) return "bg-amber-100 text-amber-800";
@@ -854,7 +980,12 @@
             return "bg-indigo-100 text-indigo-800";
         }
 
-        // HTML 이스케이프 (XSS 방지)
+        function getTodayFormatted() {
+            const now = new Date();
+            const days = ["일", "월", "화", "수", "목", "금", "토"];
+            return `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${days[now.getDay()]})`;
+        }
+
         function escapeHtml(str) {
             if (!str) return "";
             return String(str)
@@ -872,7 +1003,6 @@
             const container = document.getElementById("dashboard-container");
             const query = searchQuery.trim().toLowerCase();
 
-            // 검색어가 있을 때는 전체 탭에서 일치하는 항목을 모아 보여줌
             if (query) {
                 renderSearchResults(container, query);
                 return;
@@ -881,42 +1011,322 @@
             const tabObj = appData.tabs[activeTab];
             if (!tabObj) return;
 
-            if (tabObj.layout === "split") {
-                const leftCards = tabObj.cards.filter(c => c.panel !== "right");
-                const rightCards = tabObj.cards.filter(c => c.panel === "right");
-
-                container.innerHTML = `
-                    <div class="flex flex-col lg:flex-row gap-4">
-                        <div class="w-full lg:w-[42%] flex flex-col gap-4">
-                            ${leftCards.map(card => renderCardHTML(activeTab, card)).join("")}
-                        </div>
-                        <div class="w-full lg:w-[58%] flex flex-col gap-4">
-                            ${rightCards.map(card => renderCardHTML(activeTab, card)).join("")}
-                        </div>
-                    </div>
-                `;
+            if (activeTab === "main") {
+                renderNewspaperTab(container, tabObj);
             } else {
                 container.innerHTML = `
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        ${tabObj.cards.map(card => renderCardHTML(activeTab, card)).join("")}
+                        ${tabObj.cards.map(card => renderStandardCardHTML(activeTab, card)).join("")}
                     </div>
                 `;
             }
         }
 
-        // 검색 결과 렌더링
+        // 대한경제(dnews.co.kr) 스타일 나만의 신문 렌더링
+        function renderNewspaperTab(container, tabObj) {
+            const leftCards = tabObj.cards.filter(c => c.panel !== "right");
+            const rightCards = tabObj.cards.filter(c => c.panel === "right");
+            const mainNewsCard = leftCards.find(c => c.id === "card-main-news") || leftCards[0];
+            const quickLinks = (mainNewsCard && mainNewsCard.quickLinks) ? mainNewsCard.quickLinks : [];
+
+            const mastheadHTML = `
+                <section class="bg-white border-t-4 border-[#1e293b] border-b border-slate-300 shadow-sm mb-6 px-5 sm:px-8 py-5">
+                    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-4">
+                        <div>
+                            <div class="flex items-center gap-2 text-xs font-bold text-rose-700 tracking-wider uppercase mb-1">
+                                <span>Geontae Daily</span>
+                                <span class="text-slate-300">|</span>
+                                <span class="text-slate-500">${getTodayFormatted()}</span>
+                            </div>
+                            <h2 class="font-serif-kr text-3xl sm:text-4xl font-black text-[#1e293b] tracking-tight leading-none">
+                                건태 데일리
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-1.5 font-medium">
+                                나만의 경제 · 건설 · 일상 스크랩 신문 &amp; 인사이트 노트
+                            </p>
+                        </div>
+
+                        <!-- 마스트헤드 우측: 빠른 바로가기 -->
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            ${quickLinks.map((q, idx) => `
+                                <div class="inline-flex items-center gap-1.5 bg-slate-50 hover:bg-sky-50 px-2.5 py-1 rounded border border-slate-200 transition">
+                                    <span class="px-1.5 py-0.5 rounded text-[11px] font-bold ${getTagStyle(q.tag)}">${escapeHtml(q.tag)}</span>
+                                    ${q.url 
+                                        ? `<a href="${escapeHtml(q.url)}" target="_blank" rel="noopener noreferrer" class="text-xs sm:text-sm font-semibold text-slate-700 hover:text-sky-600">${escapeHtml(q.text)}</a>`
+                                        : `<span class="text-xs sm:text-sm font-semibold text-slate-700">${escapeHtml(q.text)}</span>`
+                                    }
+                                    ${isEditMode ? `
+                                        <span class="ml-1 inline-flex items-center gap-1 border-l border-slate-300 pl-1.5">
+                                            <button type="button" onclick="openEditItemModal('main', '${mainNewsCard.id}', ${idx}, true)" class="text-[11px] text-blue-600 hover:underline font-bold">수정</button>
+                                            <button type="button" onclick="deleteItem('main', '${mainNewsCard.id}', ${idx}, true)" class="text-[11px] text-red-500 hover:underline font-bold">삭제</button>
+                                        </span>
+                                    ` : ""}
+                                </div>
+                            `).join("")}
+                            ${isEditMode && mainNewsCard ? `
+                                <button type="button" onclick="openAddItemModal('main', '${mainNewsCard.id}')" class="px-2.5 py-1 rounded bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition">
+                                    + 새 기사/링크
+                                </button>
+                            ` : ""}
+                        </div>
+                    </div>
+                </section>
+            `;
+
+            const leftColumnHTML = leftCards.map(card => renderNewspaperMainSection(card)).join("");
+            const rightColumnHTML = rightCards.map(card => renderNewspaperSideSection(card)).join("");
+
+            container.innerHTML = `
+                ${mastheadHTML}
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- 좌측 메인 면 (약 67% / 8컬럼) -->
+                    <div class="lg:col-span-8 flex flex-col gap-6">
+                        ${leftColumnHTML}
+                    </div>
+                    <!-- 우측 사이드 면 (약 33% / 4컬럼) -->
+                    <div class="lg:col-span-4 flex flex-col gap-6">
+                        ${rightColumnHTML}
+                    </div>
+                </div>
+            `;
+        }
+
+        // 신문 좌측 메인 섹션 (대표 헤드라인 + 2단 기사 그리드)
+        function renderNewspaperMainSection(card) {
+            const editClass = isEditMode ? "edit-border" : "";
+            const items = card.items || [];
+            // 대표 헤드라인 기사 찾기 (없으면 첫 번째 기사를 자동 지정)
+            let headlineIndex = items.findIndex(i => i.isHeadline);
+            if (headlineIndex === -1 && items.length > 0) headlineIndex = 0;
+
+            const headlineItem = headlineIndex >= 0 ? items[headlineIndex] : null;
+            const otherItems = items.map((item, idx) => ({ item, idx })).filter(o => o.idx !== headlineIndex);
+
+            const headlineHTML = headlineItem ? `
+                <article class="pb-6 mb-6 border-b-2 border-[#1e293b]">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 bg-rose-700 text-white text-[11px] font-bold tracking-wide">HEADLINE</span>
+                            <span class="px-2 py-0.5 rounded text-xs font-bold ${getTagStyle(headlineItem.tag)}">${escapeHtml(headlineItem.tag)}</span>
+                            ${headlineItem.source ? `<span class="text-xs font-semibold text-slate-500">${escapeHtml(headlineItem.source)}</span>` : ""}
+                            ${headlineItem.date ? `<span class="text-xs text-slate-400">· ${escapeHtml(headlineItem.date)}</span>` : ""}
+                        </div>
+                        ${isEditMode ? renderItemEditControls("main", card.id, headlineIndex, false) : ""}
+                    </div>
+
+                    <h3 class="font-serif-kr text-2xl sm:text-3xl font-black text-slate-900 leading-snug mb-3">
+                        ${headlineItem.url 
+                            ? `<a href="${escapeHtml(headlineItem.url)}" target="_blank" rel="noopener noreferrer" class="hover:text-sky-700 hover:underline decoration-2 underline-offset-4">${escapeHtml(headlineItem.text)} <span class="text-base font-sans text-sky-600 font-bold">↗</span></a>`
+                            : escapeHtml(headlineItem.text)
+                        }
+                    </h3>
+
+                    ${headlineItem.summary ? `
+                        <p class="text-[15px] text-slate-700 leading-relaxed mb-3.5 bg-slate-50 p-3.5 border-l-4 border-slate-300">
+                            ${escapeHtml(headlineItem.summary)}
+                        </p>
+                    ` : ""}
+
+                    ${headlineItem.feeling ? `
+                        <div class="bg-amber-50/80 border border-amber-200/80 rounded-lg p-3.5 flex items-start gap-2.5">
+                            <span class="text-base shrink-0 mt-0.5">✍️</span>
+                            <div class="text-sm text-amber-950 leading-relaxed">
+                                <span class="font-bold text-amber-800 mr-1.5">건태의 한줄평:</span>
+                                ${escapeHtml(headlineItem.feeling)}
+                            </div>
+                        </div>
+                    ` : ""}
+                </article>
+            ` : `<p class="text-sm text-slate-400 py-4">등록된 기사가 없습니다.</p>`;
+
+            const gridArticlesHTML = otherItems.length > 0 ? `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-6">
+                    ${otherItems.map(({ item, idx }) => `
+                        <article class="flex flex-col justify-between pb-5 border-b border-slate-200">
+                            <div>
+                                <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="px-1.5 py-0.5 rounded text-[11px] font-bold ${getTagStyle(item.tag)}">${escapeHtml(item.tag)}</span>
+                                        ${item.source ? `<span class="text-[11px] font-semibold text-slate-500">${escapeHtml(item.source)}</span>` : ""}
+                                        ${item.date ? `<span class="text-[11px] text-slate-400">${escapeHtml(item.date)}</span>` : ""}
+                                    </div>
+                                    ${isEditMode ? renderItemEditControls("main", card.id, idx, false) : ""}
+                                </div>
+                                <h4 class="font-serif-kr text-lg font-bold text-slate-900 leading-snug mb-2">
+                                    ${item.url 
+                                        ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="hover:text-sky-700 hover:underline">${escapeHtml(item.text)} <span class="text-xs font-sans text-sky-600">↗</span></a>`
+                                        : escapeHtml(item.text)
+                                    }
+                                </h4>
+                                ${item.summary ? `<p class="text-sm text-slate-600 leading-relaxed mb-2">${escapeHtml(item.summary)}</p>` : ""}
+                            </div>
+                            ${item.feeling ? `
+                                <div class="mt-2 bg-amber-50/70 border-l-2 border-amber-400 px-2.5 py-1.5 text-xs text-amber-950 leading-relaxed">
+                                    <span class="font-bold text-amber-800">✍️ </span>${escapeHtml(item.feeling)}
+                                </div>
+                            ` : ""}
+                        </article>
+                    `).join("")}
+                </div>
+            ` : "";
+
+            return `
+                <section class="bg-white border border-slate-200 shadow-sm p-5 sm:p-6 ${editClass}">
+                    <div class="flex items-center justify-between gap-2 border-b-2 border-[#1e293b] pb-2.5 mb-5">
+                        <h3 class="font-bold text-base sm:text-lg text-[#1e293b] tracking-tight">${escapeHtml(card.title)}</h3>
+                        ${isEditMode ? `
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="openAddItemModal('main', '${card.id}')" class="px-2.5 py-1 rounded bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition">+ 기사 추가</button>
+                                <button type="button" onclick="deleteCard('main', '${card.id}')" class="px-2 py-1 rounded bg-red-500/85 hover:bg-red-500 text-white text-xs font-bold transition">섹션 삭제</button>
+                            </div>
+                        ` : ""}
+                    </div>
+                    ${headlineHTML}
+                    ${gridArticlesHTML}
+                </section>
+            `;
+        }
+
+        // 신문 우측 사이드 섹션 (컴팩트 리스트)
+        function renderNewspaperSideSection(card) {
+            const editClass = isEditMode ? "edit-border" : "";
+            const items = card.items || [];
+
+            return `
+                <section class="bg-white border border-slate-200 shadow-sm p-5 ${editClass}">
+                    <div class="flex items-center justify-between gap-2 border-b-2 border-[#1e293b] pb-2.5 mb-4">
+                        <h3 class="font-bold text-base text-[#1e293b] tracking-tight">${escapeHtml(card.title)}</h3>
+                        ${isEditMode ? `
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="openAddItemModal('main', '${card.id}')" class="px-2 py-1 rounded bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold transition">+ 추가</button>
+                                <button type="button" onclick="deleteCard('main', '${card.id}')" class="px-2 py-1 rounded bg-red-500/85 hover:bg-red-500 text-white text-[11px] font-bold transition">삭제</button>
+                            </div>
+                        ` : ""}
+                    </div>
+                    ${items.length > 0 ? `
+                        <ul class="divide-y divide-slate-200">
+                            ${items.map((item, idx) => `
+                                <li class="py-3 first:pt-0 last:pb-0">
+                                    <div class="flex items-center justify-between gap-2 mb-1">
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="px-1.5 py-0.5 rounded text-[11px] font-bold ${getTagStyle(item.tag)}">${escapeHtml(item.tag)}</span>
+                                            ${item.source ? `<span class="text-[11px] text-slate-400">${escapeHtml(item.source)}</span>` : ""}
+                                        </div>
+                                        ${isEditMode ? renderItemEditControls("main", card.id, idx, false) : ""}
+                                    </div>
+                                    <div class="text-[15px] font-bold text-slate-800 leading-snug">
+                                        ${item.url 
+                                            ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="hover:text-sky-700 hover:underline">${escapeHtml(item.text)} ↗</a>`
+                                            : escapeHtml(item.text)
+                                        }
+                                    </div>
+                                    ${item.summary ? `<p class="text-xs text-slate-600 mt-1 leading-relaxed">${escapeHtml(item.summary)}</p>` : ""}
+                                    ${item.feeling ? `<p class="text-xs text-amber-900 bg-amber-50/70 border-l-2 border-amber-400 px-2 py-1 mt-1.5">✍️ ${escapeHtml(item.feeling)}</p>` : ""}
+                                </li>
+                            `).join("")}
+                        </ul>
+                    ` : `<p class="text-xs text-slate-400 py-2">등록된 항목이 없습니다.</p>`}
+                </section>
+            `;
+        }
+
+        function renderItemEditControls(tabId, cardId, idx, isQuick) {
+            return `
+                <div class="shrink-0 flex items-center gap-1 bg-slate-100 px-1.5 py-0.5 rounded">
+                    <button type="button" onclick="moveItem('${tabId}', '${cardId}', ${idx}, -1)" class="text-[11px] text-slate-600 hover:text-slate-900 font-bold" title="위로">▲</button>
+                    <button type="button" onclick="moveItem('${tabId}', '${cardId}', ${idx}, 1)" class="text-[11px] text-slate-600 hover:text-slate-900 font-bold" title="아래로">▼</button>
+                    <button type="button" onclick="openEditItemModal('${tabId}', '${cardId}', ${idx}, ${isQuick})" class="text-[11px] text-blue-600 hover:underline font-bold">수정</button>
+                    <button type="button" onclick="deleteItem('${tabId}', '${cardId}', ${idx}, ${isQuick})" class="text-[11px] text-red-600 hover:underline font-bold">삭제</button>
+                </div>
+            `;
+        }
+
+        // 기존 가족 / 경제 / 취미 탭 카드 렌더링
+        function renderStandardCardHTML(tabId, card) {
+            const editClass = isEditMode ? "edit-border" : "";
+            const isTwoCol = ["family", "economy", "hobby"].includes(tabId);
+
+            const quickLinksHTML = (card.quickLinks && card.quickLinks.length > 0) ? `
+                <div class="pb-3 mb-3 border-b border-slate-100 flex flex-wrap items-center gap-x-4 gap-y-2">
+                    ${card.quickLinks.map((q, idx) => `
+                        <div class="inline-flex items-center gap-1.5 bg-slate-50 hover:bg-sky-50 px-2.5 py-1 rounded-lg border border-slate-200/70 transition">
+                            <span class="px-1.5 py-0.5 rounded text-[11px] font-bold ${getTagStyle(q.tag)}">${escapeHtml(q.tag)}</span>
+                            ${q.url 
+                                ? `<a href="${escapeHtml(q.url)}" target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-slate-700 hover:text-sky-600">${escapeHtml(q.text)}</a>`
+                                : `<span class="text-sm font-semibold text-slate-700">${escapeHtml(q.text)}</span>`
+                            }
+                            ${isEditMode ? `
+                                <span class="ml-1 inline-flex items-center gap-1 border-l border-slate-300 pl-1.5">
+                                    <button type="button" onclick="openEditItemModal('${tabId}', '${card.id}', ${idx}, true)" class="text-xs text-blue-600 hover:underline font-bold">수정</button>
+                                    <button type="button" onclick="deleteItem('${tabId}', '${card.id}', ${idx}, true)" class="text-xs text-red-500 hover:underline font-bold">삭제</button>
+                                </span>
+                            ` : ""}
+                        </div>
+                    `).join("")}
+                </div>
+            ` : "";
+
+            const listContainerClass = isTwoCol
+                ? "grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5"
+                : "divide-y divide-slate-100";
+
+            const listItemClass = isTwoCol
+                ? "py-2 border-b border-slate-100 flex items-start justify-between gap-2 group"
+                : "py-2.5 first:pt-0 last:pb-0 flex items-start justify-between gap-2 group";
+
+            const itemsHTML = (card.items && card.items.length > 0) ? `
+                <ul class="${listContainerClass}">
+                    ${card.items.map((item, idx) => `
+                        <li class="${listItemClass}">
+                            <div class="flex flex-col min-w-0">
+                                <div class="flex items-start gap-2 leading-relaxed min-w-0">
+                                    <span class="mt-0.5 shrink-0 px-2 py-0.5 rounded text-xs font-bold ${getTagStyle(item.tag)}">${escapeHtml(item.tag)}</span>
+                                    ${item.url 
+                                        ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="text-[15px] font-medium text-slate-700 hover:text-sky-600 hover:underline break-words">${escapeHtml(item.text)}</a>`
+                                        : `<span class="text-[15px] font-medium text-slate-700 break-words">${escapeHtml(item.text)}</span>`
+                                    }
+                                </div>
+                                ${item.feeling ? `<span class="text-[11px] text-amber-800 mt-1 pl-1">✍️ ${escapeHtml(item.feeling)}</span>` : ""}
+                            </div>
+                            ${isEditMode ? renderItemEditControls(tabId, card.id, idx, false) : ""}
+                        </li>
+                    `).join("")}
+                </ul>
+            ` : (!quickLinksHTML ? `<p class="text-xs text-slate-400 py-2">등록된 항목이 없습니다.</p>` : "");
+
+            return `
+                <section class="bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow border border-slate-200/80 overflow-hidden flex flex-col ${editClass}">
+                    <div class="px-5 py-3 bg-[#1e293b] text-white font-bold text-base flex items-center justify-between gap-2">
+                        <span>${escapeHtml(card.title)}</span>
+                        ${isEditMode ? `
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="openAddItemModal('${tabId}', '${card.id}')" class="px-2.5 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-xs font-bold transition">+ 항목 추가</button>
+                                <button type="button" onclick="deleteCard('${tabId}', '${card.id}')" class="px-2 py-1 rounded-lg bg-red-500/80 hover:bg-red-500 text-white text-xs font-bold transition">삭제</button>
+                            </div>
+                        ` : ""}
+                    </div>
+                    <div class="p-4 flex-grow">
+                        ${quickLinksHTML}
+                        ${itemsHTML}
+                    </div>
+                </section>
+            `;
+        }
+
+        // 통합 검색 렌더링 (제목, 태그, 요약, 나의 느낌, 출처 검색)
         function renderSearchResults(container, query) {
             let results = [];
             Object.entries(appData.tabs).forEach(([tabId, tabObj]) => {
                 tabObj.cards.forEach(card => {
-                    if (card.isCalendar) return;
                     (card.quickLinks || []).forEach(item => {
-                        if ((item.text + item.tag).toLowerCase().includes(query)) {
+                        const haystack = [item.text, item.tag, item.source, item.summary, item.feeling].join(" ").toLowerCase();
+                        if (haystack.includes(query)) {
                             results.push({ tabName: tabObj.name, cardTitle: card.title, item });
                         }
                     });
                     (card.items || []).forEach(item => {
-                        if ((item.text + item.tag).toLowerCase().includes(query)) {
+                        const haystack = [item.text, item.tag, item.source, item.summary, item.feeling].join(" ").toLowerCase();
+                        if (haystack.includes(query)) {
                             results.push({ tabName: tabObj.name, cardTitle: card.title, item });
                         }
                     });
@@ -936,19 +1346,23 @@
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                     <div class="px-5 py-3.5 bg-[#1e293b] text-white font-bold flex items-center justify-between">
                         <span>🔍 검색 결과 (${results.length}건)</span>
-                        <span class="text-xs font-normal text-slate-300">전체 탭 통합 검색</span>
+                        <span class="text-xs font-normal text-slate-300">전체 탭 · 요약 · 느낌 통합 검색</span>
                     </div>
                     <div class="p-4 divide-y divide-slate-100">
                         ${results.map(r => `
-                            <div class="py-2.5 flex flex-wrap items-center justify-between gap-2">
-                                <div class="flex items-center gap-2">
-                                    <span class="px-2 py-0.5 rounded text-xs font-bold ${getTagStyle(r.item.tag)}">${escapeHtml(r.item.tag)}</span>
-                                    ${r.item.url 
-                                        ? `<a href="${escapeHtml(r.item.url)}" target="_blank" rel="noopener noreferrer" class="text-slate-800 hover:text-sky-600 hover:underline font-medium text-sm sm:text-base">${escapeHtml(r.item.text)} ↗</a>`
-                                        : `<span class="text-slate-800 font-medium text-sm sm:text-base">${escapeHtml(r.item.text)}</span>`
-                                    }
+                            <div class="py-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-2 py-0.5 rounded text-xs font-bold ${getTagStyle(r.item.tag)}">${escapeHtml(r.item.tag)}</span>
+                                        ${r.item.url 
+                                            ? `<a href="${escapeHtml(r.item.url)}" target="_blank" rel="noopener noreferrer" class="text-slate-900 hover:text-sky-600 hover:underline font-bold text-sm sm:text-base">${escapeHtml(r.item.text)} ↗</a>`
+                                            : `<span class="text-slate-900 font-bold text-sm sm:text-base">${escapeHtml(r.item.text)}</span>`
+                                        }
+                                    </div>
+                                    <span class="text-xs text-slate-400 bg-slate-100 px-2 py-0.5 rounded">${escapeHtml(r.tabName)} &gt; ${escapeHtml(r.cardTitle)}</span>
                                 </div>
-                                <span class="text-xs text-slate-400 bg-slate-100 px-2 py-0.5 rounded">${escapeHtml(r.tabName)} &gt; ${escapeHtml(r.cardTitle)}</span>
+                                ${r.item.summary ? `<p class="text-xs sm:text-sm text-slate-600 mt-1">${escapeHtml(r.item.summary)}</p>` : ""}
+                                ${r.item.feeling ? `<p class="text-xs text-amber-900 bg-amber-50/80 border-l-2 border-amber-400 px-2 py-1 mt-1.5 inline-block">✍️ ${escapeHtml(r.item.feeling)}</p>` : ""}
                             </div>
                         `).join("")}
                     </div>
@@ -956,122 +1370,29 @@
             `;
         }
 
-        // 개별 카드 HTML 생성
-        function renderCardHTML(tabId, card) {
-            const editClass = isEditMode ? "edit-border" : "";
-            // 가족(family), 경제(economy), 취미(hobby) 탭에서는 한 줄에 2개씩 표기
-            const isTwoCol = ["family", "economy", "hobby"].includes(tabId);
-
-            // 구글 캘린더 전용 카드
-            if (card.isCalendar) {
-                return `
-                    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden flex flex-col">
-                        <div class="px-5 py-3 bg-[#1e293b] text-white font-bold text-base flex items-center justify-between">
-                            <span>${escapeHtml(card.title)}</span>
-                            <span class="text-xs font-normal text-slate-300">Google Calendar</span>
-                        </div>
-                        <div class="w-full bg-white">
-                            <iframe class="w-full h-[500px] border-0" src="${escapeHtml(card.calendarUrl)}" loading="lazy"></iframe>
-                        </div>
-                    </section>
-                `;
-            }
-
-            // 상단 가로 바로가기 링크 렌더링
-            const quickLinksHTML = (card.quickLinks && card.quickLinks.length > 0) ? `
-                <div class="pb-3 mb-3 border-b border-slate-100 flex flex-wrap items-center gap-x-4 gap-y-2">
-                    ${card.quickLinks.map((q, idx) => `
-                        <div class="inline-flex items-center gap-1.5 bg-slate-50 hover:bg-sky-50 px-2.5 py-1 rounded-lg border border-slate-200/70 transition">
-                            <span class="px-1.5 py-0.5 rounded text-[11px] font-bold ${getTagStyle(q.tag)}">${escapeHtml(q.tag)}</span>
-                            ${q.url 
-                                ? `<a href="${escapeHtml(q.url)}" target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-slate-700 hover:text-sky-600">${escapeHtml(q.text)}</a>`
-                                : `<span class="text-sm font-semibold text-slate-700">${escapeHtml(q.text)}</span>`
-                            }
-                            ${isEditMode ? `
-                                <span class="ml-1 inline-flex items-center gap-1 border-l border-slate-300 pl-1.5">
-                                    <button type="button" onclick="openEditItemModal('${tabId}', '${card.id}', ${idx}, true)" class="text-xs text-blue-600 hover:underline font-bold" title="수정">수정</button>
-                                    <button type="button" onclick="deleteItem('${tabId}', '${card.id}', ${idx}, true)" class="text-xs text-red-500 hover:underline font-bold" title="삭제">삭제</button>
-                                </span>
-                            ` : ""}
-                        </div>
-                    `).join("")}
-                </div>
-            ` : "";
-
-            // 일반 리스트 항목 렌더링 (가족/경제/취미는 한 줄에 2개씩 그리드 배치)
-            const listContainerClass = isTwoCol
-                ? "grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5"
-                : "divide-y divide-slate-100";
-
-            const listItemClass = isTwoCol
-                ? "py-2 border-b border-slate-100 flex items-start justify-between gap-2 group"
-                : "py-2.5 first:pt-0 last:pb-0 flex items-start justify-between gap-2 group";
-
-            const itemsHTML = (card.items && card.items.length > 0) ? `
-                <ul class="${listContainerClass}">
-                    ${card.items.map((item, idx) => `
-                        <li class="${listItemClass}">
-                            <div class="flex items-start gap-2 leading-relaxed min-w-0">
-                                <span class="mt-0.5 shrink-0 px-2 py-0.5 rounded text-xs font-bold ${getTagStyle(item.tag)}">${escapeHtml(item.tag)}</span>
-                                ${item.url 
-                                    ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="text-[15px] font-medium text-slate-700 hover:text-sky-600 hover:underline break-words">${escapeHtml(item.text)}</a>`
-                                    : `<span class="text-[15px] font-medium text-slate-700 break-words">${escapeHtml(item.text)}</span>`
-                                }
-                            </div>
-                            ${isEditMode ? `
-                                <div class="shrink-0 flex items-center gap-1 bg-slate-100 px-1.5 py-0.5 rounded-lg">
-                                    <button type="button" onclick="moveItem('${tabId}', '${card.id}', ${idx}, -1)" class="text-xs text-slate-600 hover:text-slate-900 font-bold" title="위로">▲</button>
-                                    <button type="button" onclick="moveItem('${tabId}', '${card.id}', ${idx}, 1)" class="text-xs text-slate-600 hover:text-slate-900 font-bold" title="아래로">▼</button>
-                                    <button type="button" onclick="openEditItemModal('${tabId}', '${card.id}', ${idx}, false)" class="text-xs text-blue-600 hover:underline font-bold">수정</button>
-                                    <button type="button" onclick="deleteItem('${tabId}', '${card.id}', ${idx}, false)" class="text-xs text-red-600 hover:underline font-bold">삭제</button>
-                                </div>
-                            ` : ""}
-                        </li>
-                    `).join("")}
-                </ul>
-            ` : (!quickLinksHTML ? `<p class="text-xs text-slate-400 py-2">등록된 항목이 없습니다.</p>` : "");
-
-            return `
-                <section class="bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow border border-slate-200/80 overflow-hidden flex flex-col ${editClass}">
-                    <div class="px-5 py-3 bg-[#1e293b] text-white font-bold text-base flex items-center justify-between gap-2">
-                        <span>${escapeHtml(card.title)}</span>
-                        ${isEditMode ? `
-                            <div class="flex items-center gap-1.5">
-                                <button type="button" onclick="openAddItemModal('${tabId}', '${card.id}')" 
-                                    class="px-2.5 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-xs font-bold transition shadow-xs">
-                                    + 항목 추가
-                                </button>
-                                <button type="button" onclick="deleteCard('${tabId}', '${card.id}')" 
-                                    class="px-2 py-1 rounded-lg bg-red-500/80 hover:bg-red-500 text-white text-xs font-bold transition" title="카드 삭제">
-                                    삭제
-                                </button>
-                            </div>
-                        ` : ""}
-                    </div>
-                    <div class="p-4 flex-grow">
-                        ${quickLinksHTML}
-                        ${itemsHTML}
-                    </div>
-                </section>
-            `;
-        }
-
         // =========================================================================
         // 3. 항목 추가 / 수정 / 삭제 / 순서이동 로직
         // =========================================================================
         function openAddItemModal(tabId, cardId) {
-            document.getElementById("modal-title").textContent = "새 항목 추가";
+            document.getElementById("modal-title").textContent = tabId === "main" ? "새 기사 / 스크랩 추가" : "새 항목 추가";
             document.getElementById("form-tab-id").value = tabId;
             document.getElementById("form-card-id").value = cardId;
             document.getElementById("form-item-index").value = "-1";
             document.getElementById("form-is-quick").value = "false";
             document.getElementById("form-as-pill").checked = false;
+            document.getElementById("form-is-headline").checked = false;
             document.getElementById("quick-option-wrap").classList.remove("hidden");
+            document.getElementById("headline-option-wrap").classList.toggle("hidden", tabId !== "main");
+            document.getElementById("extended-fields-wrap").classList.remove("hidden");
 
-            const defaultTagMap = { main: "업무", family: "가족", economy: "경제", hobby: "취미" };
+            const defaultTagMap = { main: "뉴스", family: "가족", economy: "경제", hobby: "취미" };
             document.getElementById("form-tag").value = defaultTagMap[tabId] || "업무";
             document.getElementById("form-text").value = "";
+            document.getElementById("form-source").value = "";
+            document.getElementById("form-date").value = getTodayFormatted().split(" (")[0].replace(/년 |월 /g, ".").replace("일", "");
             document.getElementById("form-url").value = "";
+            document.getElementById("form-summary").value = "";
+            document.getElementById("form-feeling").value = "";
 
             document.getElementById("item-modal").classList.remove("hidden");
             document.getElementById("form-text").focus();
@@ -1082,17 +1403,24 @@
             const list = isQuick ? card.quickLinks : card.items;
             const item = list[index];
 
-            document.getElementById("modal-title").textContent = "항목 수정";
+            document.getElementById("modal-title").textContent = isQuick ? "바로가기 링크 수정" : "기사 / 항목 수정";
             document.getElementById("form-tab-id").value = tabId;
             document.getElementById("form-card-id").value = cardId;
             document.getElementById("form-item-index").value = String(index);
             document.getElementById("form-is-quick").value = String(isQuick);
             document.getElementById("form-as-pill").checked = isQuick;
-            document.getElementById("quick-option-wrap").classList.add("hidden");
+            document.getElementById("form-is-headline").checked = !!item.isHeadline;
+            document.getElementById("quick-option-wrap").classList.toggle("hidden", isQuick || tabId !== "main");
+            document.getElementById("headline-option-wrap").classList.toggle("hidden", tabId !== "main" || isQuick);
+            document.getElementById("extended-fields-wrap").classList.toggle("hidden", isQuick);
 
             document.getElementById("form-tag").value = item.tag || "";
             document.getElementById("form-text").value = item.text || "";
+            document.getElementById("form-source").value = item.source || "";
+            document.getElementById("form-date").value = item.date || "";
             document.getElementById("form-url").value = item.url || "";
+            document.getElementById("form-summary").value = item.summary || "";
+            document.getElementById("form-feeling").value = item.feeling || "";
 
             document.getElementById("item-modal").classList.remove("hidden");
             document.getElementById("form-text").focus();
@@ -1123,10 +1451,10 @@
         }
 
         function deleteCard(tabId, cardId) {
-            askConfirm("이 카드 전체와 내부 항목을 모두 삭제하시겠습니까?", () => {
+            askConfirm("이 섹션 전체와 내부 항목을 모두 삭제하시겠습니까?", () => {
                 const tab = appData.tabs[tabId];
                 tab.cards = tab.cards.filter(c => c.id !== cardId);
-                saveData("카드가 삭제되었습니다.");
+                saveData("섹션이 삭제되었습니다.");
                 renderDashboard();
             });
         }
@@ -1286,32 +1614,43 @@
                 const index = parseInt(document.getElementById("form-item-index").value, 10);
                 const isQuick = document.getElementById("form-is-quick").value === "true";
                 const asPill = document.getElementById("form-as-pill").checked;
+                const isHeadline = document.getElementById("form-is-headline").checked;
 
                 const newItem = {
                     tag: document.getElementById("form-tag").value.trim() || "메모",
                     text: document.getElementById("form-text").value.trim(),
-                    url: document.getElementById("form-url").value.trim()
+                    url: document.getElementById("form-url").value.trim(),
+                    source: document.getElementById("form-source").value.trim(),
+                    date: document.getElementById("form-date").value.trim(),
+                    summary: document.getElementById("form-summary").value.trim(),
+                    feeling: document.getElementById("form-feeling").value.trim(),
+                    isHeadline: isHeadline
                 };
 
                 const card = appData.tabs[tabId].cards.find(c => c.id === cardId);
                 if (!card.quickLinks) card.quickLinks = [];
                 if (!card.items) card.items = [];
 
+                // 대표 헤드라인을 새로 체크한 경우 기존 헤드라인 해제
+                if (isHeadline && !asPill && !isQuick) {
+                    card.items.forEach(i => { i.isHeadline = false; });
+                }
+
                 if (index === -1) {
                     if (asPill) {
-                        card.quickLinks.push(newItem);
+                        card.quickLinks.push({ tag: newItem.tag, text: newItem.text, url: newItem.url });
                     } else {
-                        card.items.push(newItem);
+                        card.items.unshift(newItem);
                     }
                 } else {
                     if (isQuick) {
-                        card.quickLinks[index] = newItem;
+                        card.quickLinks[index] = { tag: newItem.tag, text: newItem.text, url: newItem.url };
                     } else {
                         card.items[index] = newItem;
                     }
                 }
 
-                saveData("항목이 저장되었습니다.");
+                saveData("저장되었습니다.");
                 document.getElementById("item-modal").classList.add("hidden");
                 renderDashboard();
             });
@@ -1355,7 +1694,7 @@
                 };
 
                 appData.tabs[activeTab].cards.push(newCard);
-                saveData("새 카드가 추가되었습니다.");
+                saveData("새 섹션이 추가되었습니다.");
                 document.getElementById("card-modal").classList.add("hidden");
                 renderDashboard();
             });
@@ -1381,5 +1720,5 @@
             });
         });
     </script>
-
-</body></html>
+</body>
+</html>
