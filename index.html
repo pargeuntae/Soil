@@ -185,7 +185,10 @@
                         <input type="text" id="form-date" placeholder="예: 2026.12.18" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sky-500">
                     </div>
                 </div>
-
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">연결 링크 URL (없으면 비워두세요)</label>
+                    <input type="text" id="form-url" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sky-500">
+                </div>
                 <div id="image-url-wrap">
                     <label class="block text-xs font-bold text-slate-600 mb-1">🖼️ 대표 사진 URL (선택 — 첫 번째 그림처럼 2개 나열 시 사용)</label>
                     <input type="text" id="form-image" placeholder="https://... (이미지 주소 입력)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sky-500">
@@ -1142,7 +1145,8 @@
             document.getElementById("form-source").value = "";
             document.getElementById("form-date").value = getTodayFormatted().split(" (")[0].replace(/년 |월 /g, ".").replace("일", "");
             document.getElementById("form-url").value = "";
-            document.getElementById("form-image").value = "";
+            const imgEl = document.getElementById("form-image");
+if (imgEl) imgEl.value = "";
             document.getElementById("form-summary").value = "";
             document.getElementById("form-feeling").value = "";
 
@@ -1196,7 +1200,8 @@
             document.getElementById("form-source").value = item.source || "";
             document.getElementById("form-date").value = item.date || "";
             document.getElementById("form-url").value = item.url || "";
-            document.getElementById("form-image").value = item.image || "";
+            const imgEl = document.getElementById("form-image");
+if (imgEl) imgEl.value = item.image || "";
             document.getElementById("form-summary").value = item.summary || "";
             document.getElementById("form-feeling").value = item.feeling || "";
 
@@ -1415,7 +1420,7 @@
                     tag: document.getElementById("form-tag").value.trim() || "메모",
                     text: document.getElementById("form-text").value.trim(),
                     url: document.getElementById("form-url").value.trim(),
-                    image: document.getElementById("form-image").value.trim(),
+                    image: (document.getElementById("form-image")?.value || "").trim(),
                     source: document.getElementById("form-source").value.trim(),
                     date: document.getElementById("form-date").value.trim(),
                     summary: document.getElementById("form-summary").value.trim(),
