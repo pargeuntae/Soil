@@ -196,10 +196,6 @@
 
                 <div id="extended-fields-wrap" class="space-y-3 pt-1 border-t border-slate-100">
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">📋 핵심 요약 (Summary)</label>
-                        <textarea id="form-summary" rows="2" placeholder="기사나 자료의 핵심 내용을 간략히 요약해 보세요." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sky-500"></textarea>
-                    </div>
-                    <div>
                         <label class="block text-xs font-bold text-amber-800 mb-1">✍️ 나의 느낌 / 한줄평 / 인사이트</label>
                         <textarea id="form-feeling" rows="2" placeholder="이 정보에 대한 내 생각, 업무 적용 아이디어, 느낌을 자유롭게 기록하세요." class="w-full px-3.5 py-2 rounded-xl border border-amber-300 bg-amber-50/40 text-sm focus:outline-none focus:border-amber-500"></textarea>
                     </div>
@@ -725,11 +721,11 @@
         }
 
         // 신문 좌측 메인 섹션 (첫 번째 그림 스타일: 2개 사진+제목 카드 + 클릭 시 핵심내용 표시)
+        // 신문 좌측 메인 섹션 (모바일: 누른 카드 바로 아래 핵심내용 표시 / PC: 2개 카드 아래 표시)
         function renderNewspaperMainSection(card) {
             const editClass = isEditMode ? "edit-border" : "";
             const items = card.items || [];
 
-            // 상단 2개 사진 카드용 대표기사 (isHeadline=true 우선, 없으면 앞의 2개 사용)
             let headlineEntries = items
                 .map((item, idx) => ({ item, idx }))
                 .filter(o => o.item.isHeadline);
@@ -747,12 +743,29 @@
                 .map((item, idx) => ({ item, idx }))
                 .filter(o => !topTwoIdxSet.has(o.idx));
 
-            // 선택된 카드가 있으면 아래에 핵심 내용 표시
             const selectedEntry = topTwo.find(o => o.idx === _activeHeadlineDetailId) || null;
+
+            // 핵심 내용만 표기하는 공통 HTML 생성기 (제목, 한줄평 삭제)
+            const renderDetailBox = (entry) => `
+                <div class="mt-3 p-4 rounded-xl bg-slate-50 border-l-4 border-rose-600 shadow-xs space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-rose-700">📌 핵심 내용</span>
+                        <button type="button" onclick="event.stopPropagation(); toggleHeadlinePhotoDetail(${entry.idx})" class="text-xs text-slate-400 hover:text-slate-700 font-bold cursor-pointer">닫기 ✕</button>
+                    </div>
+                    ${entry.item.summary ? `
+                        <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(entry.item.summary)}</p>
+                    ` : `<p class="text-xs text-slate-400">등록된 핵심 내용이 없습니다. [편집 모드 → 수정]에서 입력하세요.</p>`}
+                    ${entry.item.url ? `
+                        <div class="pt-1">
+                            <a href="${escapeHtml(entry.item.url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:underline">원문 링크 열기 ↗</a>
+                        </div>
+                    ` : ""}
+                </div>
+            `;
 
             const headlineHTML = topTwo.length > 0 ? `
                 <div class="pb-5">
-                    <!-- 2개의 좌우 균형형 카드 (왼쪽 사진 + 오른쪽 제목 및 주요내용) -->
+                    <!-- 2개의 좌우 균형형 카드 -->
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         ${topTwo.map(({ item, idx }) => {
                             const isSelected = (_activeHeadlineDetailId === idx);
@@ -762,73 +775,57 @@
                                      <span class="text-xl mb-0.5">🖼️</span>
                                      <span>사진 URL 등록</span>
                                    </div>`;
-                            const previewSummary = (item.summary || item.feeling || "").replace(/\s+/g, " ").trim();
+                            const previewSummary = (item.summary || "").replace(/\s+/g, " ").trim();
 
                             return `
-                                <article class="group cursor-pointer rounded-xl overflow-hidden border transition p-3 flex items-stretch gap-3.5 ${isSelected ? "border-rose-500 ring-2 ring-rose-200 bg-rose-50/20" : "border-slate-200 bg-white hover:shadow-md"}"
-                                         onclick="toggleHeadlinePhotoDetail(${idx})">
-                                    <!-- 왼쪽: 정사각형 썸네일 사진 -->
-                                    <div class="relative w-28 h-28 sm:w-32 sm:h-32 shrink-0 rounded-lg overflow-hidden bg-slate-100">
-                                        ${imgHtml}
-                                        <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-rose-700/90 text-white text-[9px] font-bold">HEADLINE</span>
-                                    </div>
+                                <div class="flex flex-col">
+                                    <article class="group cursor-pointer rounded-xl overflow-hidden border transition p-3 flex items-stretch gap-3.5 ${isSelected ? "border-rose-500 ring-2 ring-rose-200 bg-rose-50/20" : "border-slate-200 bg-white hover:shadow-md"}"
+                                             onclick="toggleHeadlinePhotoDetail(${idx})">
+                                        <!-- 왼쪽: 정사각형 썸네일 사진 -->
+                                        <div class="relative w-28 h-28 sm:w-32 sm:h-32 shrink-0 rounded-lg overflow-hidden bg-slate-100">
+                                            ${imgHtml}
+                                            <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-rose-700/90 text-white text-[9px] font-bold">HEADLINE</span>
+                                        </div>
 
-                                    <!-- 오른쪽: 태그 + 제목 + 주요내용 미리보기 -->
-                                    <div class="flex-1 min-w-0 flex flex-col justify-between">
-                                        <div>
-                                            <div class="flex items-center gap-1.5 mb-1">
-                                                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${getTagStyle(item.tag)}">${escapeHtml(item.tag)}</span>
-                                                <span class="text-[11px] text-slate-400 truncate">${escapeHtml(item.source || item.date || "")}</span>
+                                        <!-- 오른쪽: 태그 + 제목 + 주요내용 미리보기 -->
+                                        <div class="flex-1 min-w-0 flex flex-col justify-between">
+                                            <div>
+                                                <div class="flex items-center gap-1.5 mb-1">
+                                                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${getTagStyle(item.tag)}">${escapeHtml(item.tag)}</span>
+                                                    <span class="text-[11px] text-slate-400 truncate">${escapeHtml(item.source || item.date || "")}</span>
+                                                </div>
+                                                <h3 class="font-serif-kr text-[15px] sm:text-base font-black text-slate-900 leading-snug line-clamp-2 group-hover:text-sky-700">
+                                                    ${escapeHtml(item.text)}
+                                                </h3>
+                                                ${previewSummary ? `
+                                                    <p class="mt-1 text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                                                        ${escapeHtml(previewSummary)}
+                                                    </p>
+                                                ` : `
+                                                    <p class="mt-1 text-[11px] text-slate-400">
+                                                        클릭하여 핵심 내용을 확인하세요.
+                                                    </p>
+                                                `}
                                             </div>
-                                            <h3 class="font-serif-kr text-[15px] sm:text-base font-black text-slate-900 leading-snug line-clamp-2 group-hover:text-sky-700">
-                                                ${escapeHtml(item.text)}
-                                            </h3>
-                                            ${previewSummary ? `
-                                                <p class="mt-1 text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                                                    ${escapeHtml(previewSummary)}
-                                                </p>
-                                            ` : `
-                                                <p class="mt-1 text-[11px] text-slate-400">
-                                                    클릭하여 핵심 내용을 확인하세요.
-                                                </p>
-                                            `}
-                                        </div>
 
-                                        <div class="mt-1.5 flex items-center justify-between text-[11px]">
-                                            <span class="font-bold ${isSelected ? "text-rose-600" : "text-sky-600"}">
-                                                ${isSelected ? "닫기 ▲" : "핵심내용 ▾"}
-                                            </span>
-                                            ${isEditMode ? `<div onclick="event.stopPropagation()">${renderItemEditControls("main", card.id, idx, false)}</div>` : ""}
+                                            <div class="mt-1.5 flex items-center justify-between text-[11px]">
+                                                <span class="font-bold ${isSelected ? "text-rose-600" : "text-sky-600"}">
+                                                    ${isSelected ? "닫기 ▲" : "핵심내용 ▾"}
+                                                </span>
+                                                ${isEditMode ? `<div onclick="event.stopPropagation()">${renderItemEditControls("main", card.id, idx, false)}</div>` : ""}
+                                            </div>
                                         </div>
-                                    </div>
-                                </article>
+                                    </article>
+
+                                    <!-- 모바일(핸드폰) 전용: 누른 대표기사 바로 밑에 표시 -->
+                                    ${isSelected ? `<div class="md:hidden">${renderDetailBox({ item, idx })}</div>` : ""}
+                                </div>
                             `;
                         }).join("")}
                     </div>
 
-                    <!-- 사진 또는 제목 클릭 시 아래에 펼쳐지는 핵심 내용 영역 -->
-                    ${selectedEntry ? `
-                        <div class="mt-4 p-4 rounded-xl bg-slate-50 border-l-4 border-rose-600 shadow-xs space-y-2.5">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs font-extrabold text-rose-700">📌 핵심 내용</span>
-                                <button type="button" onclick="toggleHeadlinePhotoDetail(${selectedEntry.idx})" class="text-xs text-slate-400 hover:text-slate-700 font-bold cursor-pointer">닫기 ✕</button>
-                            </div>
-                            <h4 class="font-serif-kr text-lg font-black text-slate-900">${escapeHtml(selectedEntry.item.text)}</h4>
-                            ${selectedEntry.item.summary ? `
-                                <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(selectedEntry.item.summary)}</p>
-                            ` : `<p class="text-xs text-slate-400">등록된 핵심 요약이 없습니다. [편집 모드 → 수정]에서 입력하세요.</p>`}
-                            ${selectedEntry.item.feeling ? `
-                                <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs sm:text-sm text-amber-950">
-                                    <strong class="text-amber-800 mr-1">✍️ 건태의 한줄평:</strong>${escapeHtml(selectedEntry.item.feeling)}
-                                </div>
-                            ` : ""}
-                            ${selectedEntry.item.url ? `
-                                <div class="pt-1">
-                                    <a href="${escapeHtml(selectedEntry.item.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:underline">원문 링크 열기 ↗</a>
-                                </div>
-                            ` : ""}
-                        </div>
-                    ` : ""}
+                    <!-- PC 전용: 2개 카드 아래에 표시 -->
+                    ${selectedEntry ? `<div class="hidden md:block">${renderDetailBox(selectedEntry)}</div>` : ""}
                 </div>
             ` : `<p class="text-sm text-slate-400 py-4">등록된 대표 기사가 없습니다.</p>`;
 
@@ -861,11 +858,6 @@
                                         </h4>
                                         ${item.summary ? `<p class="text-sm text-slate-600 leading-relaxed mb-2 whitespace-pre-line">${escapeHtml(item.summary)}</p>` : ""}
                                     </div>
-                                    ${item.feeling ? `
-                                        <div class="mt-2 bg-amber-50/70 border-l-2 border-amber-400 px-2.5 py-1.5 text-xs text-amber-950 leading-relaxed">
-                                            <span class="font-bold text-amber-800">✍️ </span>${escapeHtml(item.feeling)}
-                                        </div>
-                                    ` : ""}
                                 </article>
                             `).join("")}
                         </div>
@@ -1148,7 +1140,8 @@
             const imgEl = document.getElementById("form-image");
 if (imgEl) imgEl.value = "";
             document.getElementById("form-summary").value = "";
-            document.getElementById("form-feeling").value = "";
+            const feelingEl = document.getElementById("form-feeling");
+if (feelingEl) feelingEl.value = "";
 
             document.getElementById("item-modal").classList.remove("hidden");
             document.getElementById("form-text").focus();
@@ -1203,7 +1196,8 @@ if (imgEl) imgEl.value = "";
             const imgEl = document.getElementById("form-image");
 if (imgEl) imgEl.value = item.image || "";
             document.getElementById("form-summary").value = item.summary || "";
-            document.getElementById("form-feeling").value = item.feeling || "";
+            const feelingEl = document.getElementById("form-feeling");
+if (feelingEl) feelingEl.value = "";
 
             document.getElementById("item-modal").classList.remove("hidden");
             document.getElementById("form-text").focus();
@@ -1424,7 +1418,7 @@ if (imgEl) imgEl.value = item.image || "";
                     source: document.getElementById("form-source").value.trim(),
                     date: document.getElementById("form-date").value.trim(),
                     summary: document.getElementById("form-summary").value.trim(),
-                    feeling: document.getElementById("form-feeling").value.trim(),
+                    feeling: "",
                     isHeadline: isHeadline
                 };
 
